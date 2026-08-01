@@ -1,0 +1,125 @@
+---
+title: "AI Testing ile Test Case Üretiminde Güvenilirlik Nasıl Değerlendirilir?"
+description: "AI ile üretilen Test Case'lerin güvenilirliğini; gereksinim uyumu, hata yakalama gücü, risk kapsamı ve insan denetimi üzerinden değerlendiriyorum."
+date: 2026-08-01
+category: "AI Testing"
+tags: ["ai-testing", "test-case", "test-automation", "software-quality", "playwright", "qa-engineering"]
+draft: false
+featured: false
+---
+
+AI ile Test Case üretmek hız kazandırır. Ancak hızlı üretilen bir testin güvenilir olduğu sonucu otomatik olarak çıkmaz.
+
+Bir testin çalışması, doğru davranışı doğruladığı; yüksek Code Coverage ise gerçek hataları yakalayabildiği anlamına gelmez. AI Testing’de asıl soru şudur:
+
+> Üretilen test, ürün için anlamlı riskleri gerçekten görünür hâle getiriyor mu?
+
+Bu soruya tek bir metrikle cevap vermek mümkün değildir. Güvenilirlik; gereksinimlere uyum, teknik doğruluk, hata yakalama gücü, risk kapsamı ve insan denetiminin birlikte değerlendirilmesiyle oluşur.
+
+## Güvenilirlik Neyi İfade Eder?
+
+AI tarafından üretilen bir Test Case’i güvenilir kabul etmek için en az şu beş soruya olumlu yanıt verebilmeliyiz:
+
+1. Test, gerçek iş gereksinimini doğru yorumluyor mu?
+2. Test teknik olarak çalışıyor ve anlamlı assertion’lar içeriyor mu?
+3. Bilerek eklenen hataları veya gerçek bug’ları yakalayabiliyor mu?
+4. Happy Path dışındaki riskleri de kapsıyor mu?
+5. İnsan incelemesinden ve tekrar edilebilir bir süreçten geçiyor mu?
+
+## 1. Gereksinim Uyumu: Test Doğru Problemi mi Çözüyor?
+
+AI’ın ürettiği Test Case, iyi yazılmış görünse bile iş kuralını yanlış anlamış olabilir. Bu nedenle ilk kontrol, test adımlarının ve assertion’ların gereksinimlerle izlenebilir biçimde eşleşmesidir.
+
+Örneğin bir ödeme akışında yalnızca “ödeme başarılı mı?” sorusu yeterli değildir. Testin şu sorulara da cevap vermesi gerekir:
+
+- Başarısız ödeme sonrası sipariş durumu ne olmalı?
+- Aynı ödeme isteği tekrar gönderilirse sistem nasıl davranmalı?
+- Tutar, para birimi veya yetki bilgisi geçersizse hangi mesaj gösterilmeli?
+- Kullanıcıya, destek ekibine ve muhasebe sürecine yansıyan sonuçlar tutarlı mı?
+
+AI’a yalnızca “ödeme için test yaz” demek yerine; iş kurallarını, aktörleri, kabul kriterlerini, mevcut davranışları ve bilinen riskleri vermek gerekir. AI’ın çıktısı, test stratejisinin yerine geçmez; stratejiden türetilen bir aday üretir.
+
+## 2. Çalışabilirlik: Test Sadece Çalışıyor mu, Yoksa Doğru Şeyi mi Doğruluyor?
+
+İkinci adım, üretilen testin teknik kalitesidir.
+
+Kontrol edilmesi gerekenler:
+
+- Test derleniyor ve tekrar edilebilir biçimde çalışıyor mu?
+- Kullanılan selector, test data ve mock yapısı sürdürülebilir mi?
+- Assertion’lar kullanıcı veya sistem açısından anlamlı bir sonucu mu doğruluyor?
+- Test, uygulamanın iç detaylarına gereğinden fazla bağımlı mı?
+- Test başarısız olduğunda hata mesajı teşhis edilebilir mi?
+
+Özellikle zayıf assertion’lara dikkat etmek gerekir. Bir ekranın açıldığını doğrulamak, iş akışının doğru tamamlandığını kanıtlamaz. “Response geldi”, “element görünür” veya “değer null değil” gibi kontroller tek başına yeterli kalite sinyali değildir.
+
+## 3. Code Coverage Yeterli Değildir: Hata Yakalama Gücünü Ölçmek
+
+Code Coverage faydalı bir sinyaldir; fakat tek başına test kalitesinin kanıtı değildir. Bir test birçok satırı çalıştırabilir ve yine de yanlış hesaplama, eksik yetki kontrolü veya sınır değer hatasını kaçırabilir.
+
+Bu noktada mutation testing daha güçlü bir kontrol sağlar. Uygulama koduna küçük ve kontrollü hatalar eklenir. Örneğin `>` operatörü `>=` yapılır ya da beklenen değer bilinçli olarak değiştirilir. Test bu değişikliği yakalayıp başarısız oluyorsa, davranışı gerçekten koruduğuna dair daha güçlü kanıt üretir.
+
+Pratikte şu yaklaşım kullanılabilir:
+
+- Code Coverage’ı görünürlük metriği olarak kullan.
+- Mutation score’u testin hata yakalama gücü için ek sinyal olarak izle.
+- Bilinen geçmiş bug’ları regression senaryolarına dahil et.
+- Kritik akışlarda hatayı bilinçli olarak bozup testin başarısız olduğunu doğrula.
+
+## 4. Risk Kapsamı: Happy Path Yeterli Değildir
+
+AI çoğu zaman en olası ve en düz akışı üretmeye eğilimlidir. Oysa kalite riski genellikle istisnalarda saklıdır.
+
+Her AI üretimi Test Case seti şu kategoriler açısından gözden geçirilmelidir:
+
+- Negatif senaryolar
+- Boundary value kontrolleri
+- Yetki ve rol farklılıkları
+- Tekrarlı istekler ve idempotency
+- Boş, eksik veya bozuk veri
+- Timeout, ağ hatası ve dış servis hataları
+- Eşzamanlılık ve state geçişleri
+- Güvenlik ve kişisel veri riskleri
+
+Buradaki amaç çok sayıda test üretmek değil, doğru riskleri görünür hâle getirmektir. AI’ın ürettiği senaryoları risk bazlı bir kontrol listesiyle karşılaştırmak, eksikleri daha erken fark etmeyi sağlar.
+
+## 5. Human-in-the-Loop: Son Karar Mühendislik Yargısıdır
+
+AI çıktısı doğrudan test suite’e eklenmemelidir. En sağlıklı akış şöyledir:
+
+1. QA Engineer bağlamı, gereksinimleri ve riskleri tanımlar.
+2. AI aday Test Case’leri üretir.
+3. İnsan incelemesi, iş kuralı, assertion ve bakım maliyeti açısından değerlendirme yapar.
+4. Test çalıştırılır; hata yakalama gücü ve regression davranışı gözlemlenir.
+5. Kabul edilen testler sürüm kontrolüne alınır ve izlenebilir hâle getirilir.
+
+Bu yaklaşım, AI’ı otomatik karar verici olarak değil; güçlü bir üretkenlik aracı olarak konumlandırır.
+
+AI; issue, dokümantasyon, web içeriği veya tool çıktısı gibi dış kaynaklardan bağlam alıyorsa bu içeriklerin güvenilirliği de değerlendirilmelidir. Hassas veriler paylaşılmamalı; input ve output kontrol edilmeli, erişimler ihtiyaçla sınırlı tutulmalıdır.
+
+## Uygulanabilir Değerlendirme Tablosu
+
+| Boyut | Sorulacak soru | Kanıt |
+|---|---|---|
+| Gereksinim uyumu | Test kabul kriterini doğruluyor mu? | Gereksinim–Test Case eşlemesi |
+| Teknik doğruluk | Test stabil ve anlamlı assertion’lar içeriyor mu? | CI sonucu ve code review |
+| Hata yakalama | Bilinçli hataları yakalıyor mu? | Mutation testing ve geçmiş bug’lar |
+| Risk kapsamı | Negatif ve boundary senaryolar var mı? | Risk kontrol listesi |
+| Sürdürülebilirlik | Test okunabilir ve bakım maliyeti makul mü? | Test code review |
+| Güvenlik | Hassas veri ve güvenilmeyen bağlam kontrol altında mı? | Prompt ve erişim politikaları |
+
+Bu tabloda evrensel bir başarı puanı yoktur. Ödeme, sağlık, havacılık veya kimlik doğrulama gibi kritik akışlarda kabul eşiği; basit bir içerik sayfasına göre daha yüksek olmalıdır.
+
+## Sonuç
+
+AI ile Test Case üretiminde güvenilirlik, testin ne kadar hızlı yazıldığıyla ölçülmez.
+
+Güvenilir bir AI Testing süreci:
+
+- Gereksinim bağlamını AI’a doğru verir,
+- Çıktıyı insan incelemesinden geçirir,
+- Code Coverage’ın ötesine geçerek hata yakalama gücünü ölçer,
+- Negatif ve riskli senaryoları sistematik biçimde ele alır,
+- Testleri sürdürülebilir kalite sisteminin parçası hâline getirir.
+
+AI, Test Case üretimini hızlandırabilir. Ancak kaliteyi güvenilir hâle getiren şey; doğru risk analizi, ölçülebilir doğrulama ve mühendislik yargısıdır.

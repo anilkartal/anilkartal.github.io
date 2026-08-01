@@ -6,6 +6,7 @@ import { ClientRouter } from 'astro:transitions';
 
 interface Props {
   title?: string;
+  fullTitle?: string;
   description?: string;
   ogImage?: string;
   schema?: Record<string, unknown> | null;
@@ -15,7 +16,7 @@ interface Props {
   keywords?: string;
 }
 
-const { title, description, ogImage, schema, ogType, robots, publishedTime, keywords } = Astro.props;
+const { title, fullTitle, description, ogImage, schema, ogType, robots, publishedTime, keywords } = Astro.props;
 ---
 
 <!doctype html>
@@ -23,6 +24,7 @@ const { title, description, ogImage, schema, ogType, robots, publishedTime, keyw
   <head>
     <BaseHead
       title={title}
+      fullTitle={fullTitle}
       description={description}
       ogImage={ogImage}
       schema={schema}
