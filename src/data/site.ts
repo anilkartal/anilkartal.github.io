@@ -8,7 +8,6 @@ export const site = {
   social: {
     github: "https://github.com/anilkartal",
     linkedin: "https://www.linkedin.com/in/hasananilkartal/",
-    x: "https://x.com/username",
   },
   now: "Şu sıralar yapay zeka tabanlı sürdürülebilir test mimarileri üzerine çalışıyorum.",
   url: "https://anilkartal.github.io",

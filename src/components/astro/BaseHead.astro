@@ -4,6 +4,7 @@ import '@/styles/global.css';
 
 interface Props {
   title?: string;
+  fullTitle?: string;
   description?: string;
   ogImage?: string;
   canonicalURL?: string;
@@ -16,6 +17,7 @@ interface Props {
 
 const {
   title,
+  fullTitle,
   description = site.bio,
   ogImage = '/og-default.png',
   canonicalURL = new URL(Astro.url.pathname, site.url).href,
@@ -26,9 +28,8 @@ const {
   keywords,
 } = Astro.props;
 
-const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.role}`;
+const pageTitle = fullTitle ?? (title ? `${title} — ${site.name}` : `${site.name} — ${site.role}`);
 const ogImageURL = new URL(ogImage, site.url).href;
-const twitterHandle = site.social.x.replace('https://x.com/', '@');
 ---
 
 <meta charset="utf-8" />
@@ -68,8 +69,6 @@ const twitterHandle = site.social.x.replace('https://x.com/', '@');
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:site" content={twitterHandle} />
-<meta name="twitter:creator" content={twitterHandle} />
 <meta name="twitter:title" content={pageTitle} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogImageURL} />

@@ -61,13 +61,12 @@ const personSchema = {
   sameAs: [
     site.social.github,
     site.social.linkedin,
-    site.social.x,
   ],
 };
 ---
 
 <BaseLayout
-  title={`${site.name} — ${site.role}`}
+  fullTitle="Hasan Anıl Kartal | QA Engineer, Test Automation ve AI Testing"
   description={site.bio}
   schema={personSchema}
   keywords="QA Engineer, test otomasyonu, Playwright, TypeScript, AI testing, yazılım kalitesi, kalite mühendisliği, E2E test"
@@ -87,7 +86,7 @@ const personSchema = {
         <BadgeCheck size={13} strokeWidth={2} class="hero-cert-icon" />
         ISTQB® Certified Tester Foundation Level (CTFL)
       </a>
-      <h1 class="hero-title" data-reveal data-reveal-delay="1">{site.name}</h1>
+      <h1 class="hero-title" data-reveal data-reveal-delay="1">Quality Engineering ve AI Testing</h1>
       <p class="hero-bio" data-reveal data-reveal-delay="2">{site.bio}</p>
       <div class="hero-actions" data-reveal data-reveal-delay="3">
         <a href="/projeler" class="btn btn-primary">Çalışmalarıma bak</a>
@@ -239,7 +238,7 @@ const personSchema = {
   }
 
   .hero-title {
-    font-size: var(--text-hero);
+    font-size: clamp(2.25rem, 3vw + 1rem, 3.5rem);
     letter-spacing: var(--tracking-tight);
     line-height: var(--leading-tight);
     color: var(--text);
