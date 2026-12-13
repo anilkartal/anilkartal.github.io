@@ -110,20 +110,50 @@ const totalDuration = scenes.reduce((acc, s) => acc + s.duration, 0);
   class="not-prose my-6 overflow-hidden border-2 border-[var(--border)] bg-[#050811] text-[#f5f3ee] shadow-[6px_6px_0px_var(--border)] dark:shadow-[6px_6px_0px_#ff4d00]"
 >
   <!-- Top Cinema Header Strip -->
-  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#080d1a] px-4 py-2 font-mono text-[11px]">
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#080d1a] px-4 py-2.5 font-mono text-[11px]">
     <div class="flex items-center gap-2.5">
       <span class="h-2 w-2 rounded-full bg-[#ffae42] shadow-[0_0_8px_#ffae42]"></span>
       <span class="font-bold tracking-wider text-white">KORTEXA PICTURES // THE LAST LANTERN</span>
     </div>
-    <div class="flex items-center gap-2 text-neutral-400">
-      <span>2.35:1 CINEMA</span>
-      <span>·</span>
-      <span>WEB AUDIO SCORE</span>
-      <span>·</span>
-      <span>60FPS VOLUMETRIC FX</span>
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        data-ll-mode="video"
+        class="ll-mode-btn cursor-pointer border border-[#ffae42] bg-[#ffae42] px-2.5 py-1 text-[10px] font-bold text-[#090d16]"
+      >
+        ▶ MP4 VİDEO (HD)
+      </button>
+      <button
+        type="button"
+        data-ll-mode="interactive"
+        class="ll-mode-btn cursor-pointer border border-white/20 bg-white/5 px-2.5 py-1 text-[10px] font-bold text-neutral-300 hover:border-[#ffae42] hover:text-white"
+      >
+        ✦ 60FPS {isTr ? 'İNTERAKTİF' : 'INTERACTIVE'}
+      </button>
+      <a
+        href="/films/last-lantern/the-last-lantern.mp4"
+        download="kortexa-the-last-lantern.mp4"
+        class="border border-white/20 bg-white/5 px-2.5 py-1 text-[10px] font-bold text-[#ffcf70] transition-colors hover:border-[#ffae42] hover:bg-white/10"
+      >
+        ↓ MP4
+      </a>
     </div>
   </div>
 
+  <!-- MP4 NATIVE VIDEO VIEW (Default) -->
+  <div class="ll-video-view bg-black">
+    <video
+      class="ll-video aspect-video w-full bg-black"
+      controls
+      playsinline
+      preload="metadata"
+      poster="/films/last-lantern/scene-03.jpg"
+      src="/films/last-lantern/the-last-lantern.mp4"
+    ></video>
+  </div>
+
+  <!-- INTERACTIVE 60FPS CINEMA ENGINE VIEW -->
+  <div class="ll-interactive-view hidden">
   <!-- Main Widescreen Cinema Stage -->
   <div class="ll-stage group relative aspect-video w-full overflow-hidden bg-black select-none">
     <!-- Preloaded Scene Image Layers -->
@@ -262,6 +292,7 @@ const totalDuration = scenes.reduce((acc, s) => acc + s.duration, 0);
       </div>
     </div>
   </div>
+  </div>
 </div>
 
 <script define:vars={{ uid, scenes, totalDuration, defaultSubLang: isTr ? 'tr' : 'en' }}>
@@ -287,6 +318,34 @@ const totalDuration = scenes.reduce((acc, s) => acc + s.duration, 0);
     const subBtn = root.querySelector('.ll-sub-toggle');
     const fsBtn = root.querySelector('.ll-fs-btn');
     const jumpBtns = Array.from(root.querySelectorAll('.ll-jump-btn'));
+    const modeBtns = Array.from(root.querySelectorAll('.ll-mode-btn'));
+    const videoView = root.querySelector('.ll-video-view');
+    const interactiveView = root.querySelector('.ll-interactive-view');
+    const videoEl = root.querySelector('.ll-video');
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-ll-mode');
+        const isVideo = mode === 'video';
+        if (videoView) videoView.classList.toggle('hidden', !isVideo);
+        if (interactiveView) interactiveView.classList.toggle('hidden', isVideo);
+        if (isVideo) {
+          pausePlayback();
+        } else {
+          if (videoEl) videoEl.pause();
+          setTimeout(resizeCanvas, 20);
+        }
+        modeBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('border-[#ffae42]', active);
+          b.classList.toggle('bg-[#ffae42]', active);
+          b.classList.toggle('text-[#090d16]', active);
+          b.classList.toggle('border-white/20', !active);
+          b.classList.toggle('bg-white/5', !active);
+          b.classList.toggle('text-neutral-300', !active);
+        });
+      });
+    });
 
     const sceneStarts = [];
     let acc = 0;
