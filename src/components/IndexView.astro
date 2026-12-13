@@ -1,0 +1,532 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectTile from './ProjectTile.astro';
+import ExperimentRow from './ExperimentRow.astro';
+import { kortexa } from '../data/kortexa';
+import { translations, getRoutes, type Lang } from '../i18n/translations';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = translations[lang];
+const routes = getRoutes(lang);
+
+const projects = (await getCollection('projects', (e) => e.data.lang === lang && !e.data.draft)).sort(
+  (a, b) => Number(b.data.featured) - Number(a.data.featured) || b.data.date.getTime() - a.data.date.getTime()
+);
+
+const experiments = (await getCollection('experiments', (e) => e.data.lang === lang && !e.data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+const totalCount = projects.length + experiments.length;
+const openSourceCount = projects.filter((p) => p.data.status === 'open-source').length;
+const pad2 = (n: number) => String(n).padStart(2, '0');
+const pad3 = (n: number) => String(n).padStart(3, '0');
+
+// Build unified deck items from real collections, or clean empty blueprint slots when 0 entries exist
+const realDeck = [
+  ...projects.map((p, i) => ({
+    index: pad2(i + 1),
+    code: p.data.code ?? `PRJ-${pad2(i + 1)}`,
+    kind: 'PROJECT',
+    category: p.data.category,
+    title: p.data.title,
+    summary: p.data.summary,
+    href: `${routes.projects}${p.data.slugKey}/`,
+    github: p.data.github ?? '',
+    pathHint: `kortexa/projects/${p.data.slugKey}`,
+    isEmpty: false,
+  })),
+  ...experiments.map((e, i) => ({
+    index: pad2(projects.length + i + 1),
+    code: e.data.code ?? `EXP-${pad2(i + 1)}`,
+    kind: 'LAB',
+    category: e.data.category,
+    title: e.data.title,
+    summary: e.data.summary,
+    href: `${routes.lab}${e.data.slugKey}/`,
+    github: e.data.github ?? '',
+    pathHint: `kortexa/lab/${e.data.slugKey}`,
+    isEmpty: false,
+  })),
+];
+
+const blueprintDeck = [
+  {
+    index: '01',
+    code: 'SLOT-01',
+    kind: 'EMPTY',
+    category: 'PROJECT',
+    title: lang === 'tr' ? 'Boş Proje Slotu' : 'Empty Project Slot',
+    summary:
+      lang === 'tr'
+        ? 'İlk yapay zeka projenizi eklediğinizde bu 3D vitrin kartı otomatik olarak dolacak.'
+        : 'Add your first AI project to populate this interactive 3D showcase card.',
+    href: routes.projects,
+    github: '',
+    pathHint: `src/content/projects/${lang}/`,
+    isEmpty: true,
+  },
+  {
+    index: '02',
+    code: 'SLOT-02',
+    kind: 'EMPTY',
+    category: 'EXPERIMENT',
+    title: lang === 'tr' ? 'Boş Deney Slotu' : 'Empty Experiment Slot',
+    summary:
+      lang === 'tr'
+        ? 'AI denemeleriniz ve benchmark kayıtlarınız burada önizlenebilir.'
+        : 'Your AI experiments and benchmark logs will preview here automatically.',
+    href: routes.lab,
+    github: '',
+    pathHint: `src/content/experiments/${lang}/`,
+    isEmpty: true,
+  },
+  {
+    index: '03',
+    code: 'SLOT-03',
+    kind: 'EMPTY',
+    category: 'AGENT',
+    title: lang === 'tr' ? 'Boş Ajan Slotu' : 'Empty Agent Slot',
+    summary:
+      lang === 'tr'
+        ? 'Ajan sistemleri, araçlar ve canlı demolar için hazır modüler yuva.'
+        : 'Modular slot ready for agent workflows, tools, and live demos.',
+    href: routes.projects,
+    github: '',
+    pathHint: `src/content/projects/${lang}/`,
+    isEmpty: true,
+  },
+  {
+    index: '04',
+    code: 'SLOT-04',
+    kind: 'EMPTY',
+    category: 'LAB',
+    title: lang === 'tr' ? 'Boş Araştırma Slotu' : 'Empty Research Slot',
+    summary:
+      lang === 'tr'
+        ? 'Yeni bir .mdx dosyası eklemeniz yeterli — kartlar otomatik sıralanır.'
+        : 'Drop in an .mdx entry — cards index and stack automatically.',
+    href: routes.lab,
+    github: '',
+    pathHint: `src/content/experiments/${lang}/`,
+    isEmpty: true,
+  },
+];
+
+const deckItems =
+  realDeck.length >= 4
+    ? realDeck
+    : [...realDeck, ...blueprintDeck.slice(realDeck.length)];
+const deckTotalLabel = pad3(realDeck.length);
+---
+
+<BaseLayout lang={lang}>
+  <div class="mx-auto max-w-6xl space-y-14 px-4 pt-5 sm:px-6">
+    <!-- FLOATING COMMAND / STACK PILL BAR (from uploaded reference + Cyber-Swiss) -->
+    <div class="flex items-center gap-2 rounded-full border-2 border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-[4px_4px_0px_var(--border)] dark:shadow-[4px_4px_0px_#ff4d00]">
+      <a
+        href={routes.projects}
+        class="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#141414] px-3.5 py-2 font-mono text-xs font-bold text-[#f2f2ee] transition-colors hover:bg-[var(--signal)] dark:bg-[#f2f2ee] dark:text-[#141414] dark:hover:bg-[var(--signal)] dark:hover:text-white"
+      >
+        <span>{lang === 'tr' ? 'Vitrin' : 'The stack'}</span>
+        <span class="rounded-full bg-white/15 px-1.5 py-0.5 text-[10px] dark:bg-black/15">
+          {pad2(totalCount)}
+        </span>
+      </a>
+
+      <button
+        id="hero-search-trigger"
+        type="button"
+        class="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 px-2 py-1.5 text-left text-sm text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)]"
+      >
+        <span class="font-mono text-xs text-[var(--signal)]">⌕</span>
+        <span class="truncate font-mono text-xs sm:text-sm">
+          {lang === 'tr' ? 'Kortexa projeleri ve AI denemelerinde ara...' : 'Search Kortexa projects & AI experiments...'}
+        </span>
+      </button>
+
+      <kbd class="hidden rounded-md border border-[var(--border-soft)] bg-[var(--bg)] px-2 py-1 font-mono text-[11px] text-[var(--fg-muted)] sm:inline-block">
+        ⌘K
+      </kbd>
+
+      <button
+        id="hero-search-go"
+        type="button"
+        aria-label="Open command search"
+        class="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#141414] font-mono text-sm font-bold text-[#f2f2ee] transition-colors hover:bg-[var(--signal)] dark:bg-[var(--signal)] dark:text-white"
+      >
+        ↑
+      </button>
+    </div>
+
+    <!-- MONUMENTAL TWO-TONE HERO (inspired by Astra Motion Studio + Kortexa Cyber-Swiss) -->
+    <section class="pt-2">
+      <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+        <span class="font-bold text-[var(--signal)]">AI LAB</span>
+        <span class="text-[var(--fg-muted)]">/</span>
+        <span class="text-[var(--fg-muted)]">
+          {lang === 'tr' ? 'Yapay zeka projeleri & deney stüdyosu.' : 'Applied AI projects & experiment studio.'}
+        </span>
+      </div>
+
+      <div class="mt-4 flex flex-col gap-1">
+        <div class="flex items-center gap-4">
+          <!-- Crisp Square Signal Brand Mark -->
+          <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-[#141414] bg-[#141414] shadow-[4px_4px_0px_#ff4d00] sm:h-16 sm:w-16">
+            <span class="font-mono text-xl font-bold text-[#f2f2ee] sm:text-2xl">&gt;_</span>
+          </div>
+          <h1 class="font-display text-5xl font-bold tracking-tight text-[var(--fg)] sm:text-7xl">
+            {kortexa.brand}
+          </h1>
+        </div>
+        <p class="font-display text-4xl font-semibold tracking-tight text-[var(--fg-muted)]/60 sm:text-6xl">
+          ai studio
+        </p>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE 3D PERSPECTIVE CARD DECK + FLOATING INSPECTOR PANEL -->
+    <section class="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+      <!-- Left/Center: 3D Cascading Card Deck (7 cols) -->
+      <div class="lg:col-span-7">
+        <div class="relative h-[370px] sm:h-[400px]" id="kortexa-deck" style="perspective: 1200px;">
+          {deckItems.map((item, idx) => (
+            <button
+              type="button"
+              data-deck-index={idx}
+              class="deck-card absolute top-0 left-0 flex h-[340px] w-[250px] cursor-pointer flex-col justify-between rounded-2xl border-2 border-[var(--border)] bg-[var(--surface)] p-3.5 text-left shadow-lg transition-all duration-300 ease-out sm:h-[365px] sm:w-[275px]"
+              style={`z-index: ${20 - idx};`}
+            >
+              <!-- Visual Preview Window inside Card -->
+              <div class="relative flex h-[215px] w-full flex-col justify-between overflow-hidden rounded-xl border border-[var(--border)] bg-[#141414] p-4 text-[#f2f2ee]">
+                <div class="flex items-center justify-between font-mono text-[10px] text-neutral-400">
+                  <span class="text-[var(--signal)]">{item.code}</span>
+                  <span class="border border-white/15 px-1.5 py-0.5">{item.category}</span>
+                </div>
+
+                <!-- Subtle Swiss Crosshair / Blueprint Graphic -->
+                <div class="my-auto flex flex-col items-center justify-center text-center">
+                  <div class="flex h-12 w-12 items-center justify-center border border-dashed border-white/25 font-mono text-xs text-[var(--acid)]">
+                    {item.index}
+                  </div>
+                  <span class="mt-3 font-mono text-[11px] text-neutral-400">
+                    {item.isEmpty ? 'AWAITING DATA' : item.kind}
+                  </span>
+                </div>
+
+                <div class="flex items-center justify-between font-mono text-[10px] text-neutral-400">
+                  <span>▶ {kortexa.brand}</span>
+                  <span class="h-1.5 w-1.5 bg-[var(--acid)]"></span>
+                </div>
+              </div>
+
+              <!-- Card Footer Metadata -->
+              <div class="pt-3">
+                <div class="font-display truncate text-base font-bold text-[var(--fg)]">
+                  {item.title}
+                </div>
+                <div class="mt-0.5 truncate font-mono text-[11px] text-[var(--fg-muted)]">
+                  {item.pathHint}
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between border-t border-[var(--border-soft)] pt-2 font-mono text-[10px]">
+                <span class="text-[var(--fg-muted)]">{item.index}</span>
+                <span class="rounded-full bg-[#141414] px-2 py-0.5 font-bold text-[#f2f2ee] dark:bg-white/10">
+                  {kortexa.brand}
+                </span>
+                <span class="border border-[var(--border-soft)] px-1.5 py-0.5 text-[var(--fg-muted)]">
+                  {item.category}
+                </span>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        <!-- Deck Navigation Controls -->
+        <div class="mt-2 flex items-center gap-2 font-mono text-xs">
+          <button
+            id="deck-prev"
+            type="button"
+            class="cursor-pointer border-2 border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 font-bold text-[var(--fg)] hover:border-[var(--signal)] hover:text-[var(--signal)]"
+          >
+            ← PREV
+          </button>
+          <button
+            id="deck-next"
+            type="button"
+            class="cursor-pointer border-2 border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 font-bold text-[var(--fg)] hover:border-[var(--signal)] hover:text-[var(--signal)]"
+          >
+            NEXT →
+          </button>
+          <span id="deck-counter" class="ml-2 text-[var(--fg-muted)]">
+            01 / {pad2(deckItems.length)}
+          </span>
+        </div>
+      </div>
+
+      <!-- Right: Floating Active Inspector Card (5 cols, inspired by right card in reference) -->
+      <div class="lg:col-span-5">
+        <div
+          id="deck-inspector"
+          class="rounded-2xl border-2 border-[var(--border)] bg-[var(--surface)] p-6 shadow-[6px_6px_0px_var(--border)] dark:shadow-[6px_6px_0px_#ff4d00]"
+        >
+          <div class="flex items-center justify-between font-mono text-xs">
+            <span id="insp-index" class="text-[var(--fg-muted)]">01 / {deckTotalLabel}</span>
+            <span id="insp-code" class="font-bold text-[var(--signal)]">{deckItems[0].code}</span>
+          </div>
+
+          <p id="insp-path" class="mt-5 font-mono text-xs text-[var(--signal)]">
+            {deckItems[0].pathHint}
+          </p>
+
+          <h2 id="insp-title" class="font-display mt-2 text-2xl font-bold tracking-tight text-[var(--fg)]">
+            {deckItems[0].title}
+          </h2>
+
+          <p id="insp-summary" class="mt-3 text-sm leading-relaxed text-[var(--fg-muted)]">
+            {deckItems[0].summary}
+          </p>
+
+          <div class="mt-8 flex items-center justify-between border-t border-[var(--border-soft)] pt-4">
+            <span class="rounded-full bg-[#141414] px-3 py-1 font-mono text-[11px] font-bold text-[#f2f2ee] dark:bg-white/10">
+              {kortexa.brand}
+            </span>
+            <a
+              id="insp-link"
+              href={deckItems[0].href}
+              class="inline-flex items-center gap-1.5 rounded-full bg-[#141414] px-4 py-2 font-mono text-xs font-bold text-[#f2f2ee] transition-colors hover:bg-[var(--signal)] dark:bg-[var(--signal)] dark:text-white"
+            >
+              <span>{lang === 'tr' ? 'Aç' : 'Open'}</span>
+              <span>↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CYBER-SWISS TELEMETRY HARDWARE STRIP -->
+    <section class="grid grid-cols-2 gap-3 border-2 border-[#141414] bg-[#141414] p-5 font-mono text-xs text-[#f2f2ee] md:grid-cols-4 dark:border-[var(--border)] dark:bg-[#111111]">
+      <div class="border-l-2 border-[var(--signal)] pl-3">
+        <div class="text-[10px] text-neutral-400">{t.status.projectsCount}</div>
+        <div class="mt-1 text-xl font-bold text-white">{pad2(projects.length)}</div>
+      </div>
+      <div class="border-l-2 border-[var(--acid)] pl-3">
+        <div class="text-[10px] text-neutral-400">{t.status.experimentsCount}</div>
+        <div class="mt-1 text-xl font-bold text-white">{pad2(experiments.length)}</div>
+      </div>
+      <div class="border-l-2 border-white/25 pl-3">
+        <div class="text-[10px] text-neutral-400">{t.status.openSourceCount}</div>
+        <div class="mt-1 text-xl font-bold text-[var(--acid)]">{pad2(openSourceCount)}</div>
+      </div>
+      <div class="border-l-2 border-white/25 pl-3">
+        <div class="text-[10px] text-neutral-400">{t.status.clock}</div>
+        <div id="kortexa-clock" class="mt-1 text-xl font-bold text-[var(--signal)]">--:--:--</div>
+      </div>
+    </section>
+
+    <!-- [ 01 / PROJECTS ] BENTO GRID -->
+    <section>
+      <div class="mb-4 flex items-end justify-between gap-4 border-b-2 border-[var(--border)] pb-3">
+        <div>
+          <p class="font-mono text-xs font-bold text-[var(--signal)]">{t.sections.projectsEyebrow}</p>
+          <h2 class="font-display mt-1 text-2xl font-bold uppercase tracking-tight text-[var(--fg)]">
+            {t.sections.projectsTitle}
+          </h2>
+        </div>
+        <a href={routes.projects} class="font-mono text-xs font-bold text-[var(--fg)] hover:text-[var(--signal)]">
+          {t.sections.viewAll}
+        </a>
+      </div>
+
+      {projects.length > 0 ? (
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {projects.slice(0, 4).map((project) => (
+            <ProjectTile
+              lang={lang}
+              href={`${routes.projects}${project.data.slugKey}/`}
+              code={project.data.code}
+              title={project.data.title}
+              summary={project.data.summary}
+              category={project.data.category}
+              status={project.data.status}
+              tags={project.data.tags}
+              github={project.data.github}
+              demo={project.data.demo}
+            />
+          ))}
+        </div>
+      ) : (
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="swiss-tile border-dashed p-6">
+            <div class="flex items-center justify-between font-mono text-xs">
+              <span class="font-bold text-[var(--signal)]">{t.empty.projectsCode}</span>
+              <span class="border border-[var(--border-soft)] bg-[var(--bg)] px-2 py-0.5 text-[11px] text-[var(--fg-muted)]">
+                READY
+              </span>
+            </div>
+            <h3 class="font-display mt-3 text-lg font-bold uppercase text-[var(--fg)]">
+              {t.empty.projectsTitle}
+            </h3>
+            <p class="mt-2 font-mono text-xs leading-relaxed text-[var(--fg-muted)]">
+              {t.empty.projectsHint}
+            </p>
+          </div>
+          <div class="swiss-tile hidden border-dashed p-6 opacity-50 md:flex md:flex-col md:justify-between">
+            <span class="font-mono text-xs text-[var(--fg-muted)]">SLOT // 01</span>
+            <div class="my-6 h-px w-full bg-[var(--border-soft)]"></div>
+            <span class="font-mono text-xs text-[var(--fg-muted)]">AWAITING MODULE</span>
+          </div>
+        </div>
+      )}
+    </section>
+
+    <!-- [ 02 / LAB LOG ] -->
+    <section>
+      <div class="mb-4 flex items-end justify-between gap-4 border-b-2 border-[var(--border)] pb-3">
+        <div>
+          <p class="font-mono text-xs font-bold text-[var(--signal)]">{t.sections.labEyebrow}</p>
+          <h2 class="font-display mt-1 text-2xl font-bold uppercase tracking-tight text-[var(--fg)]">
+            {t.sections.labTitle}
+          </h2>
+        </div>
+        <a href={routes.lab} class="font-mono text-xs font-bold text-[var(--fg)] hover:text-[var(--signal)]">
+          {t.sections.viewAll}
+        </a>
+      </div>
+
+      {experiments.length > 0 ? (
+        <div class="space-y-3">
+          {experiments.slice(0, 4).map((exp) => (
+            <ExperimentRow
+              lang={lang}
+              href={`${routes.lab}${exp.data.slugKey}/`}
+              code={exp.data.code}
+              title={exp.data.title}
+              summary={exp.data.summary}
+              date={exp.data.date}
+              category={exp.data.category}
+              model={exp.data.model}
+            />
+          ))}
+        </div>
+      ) : (
+        <div class="swiss-tile border-dashed p-6">
+          <div class="flex items-center justify-between font-mono text-xs">
+            <span class="font-bold text-[var(--signal)]">{t.empty.labCode}</span>
+            <span class="border border-[var(--border-soft)] bg-[var(--bg)] px-2 py-0.5 text-[11px] text-[var(--fg-muted)]">
+              STANDBY
+            </span>
+          </div>
+          <h3 class="font-display mt-3 text-lg font-bold uppercase text-[var(--fg)]">
+            {t.empty.labTitle}
+          </h3>
+          <p class="mt-2 font-mono text-xs leading-relaxed text-[var(--fg-muted)]">
+            {t.empty.labHint}
+          </p>
+        </div>
+      )}
+    </section>
+  </div>
+
+  <script define:vars={{ deckItems, deckTotalLabel }}>
+    (function () {
+      // Live clock
+      const clockEl = document.getElementById('kortexa-clock');
+      if (clockEl) {
+        const tick = () => (clockEl.textContent = new Date().toTimeString().slice(0, 8));
+        tick();
+        setInterval(tick, 1000);
+      }
+
+      // Connect hero command pill to Command Palette
+      const cmdBtn = document.getElementById('cmd-open-btn');
+      const heroTrigger = document.getElementById('hero-search-trigger');
+      const heroGo = document.getElementById('hero-search-go');
+      const openCmd = () => {
+        const modal = document.getElementById('cmd-modal');
+        const input = document.getElementById('cmd-input');
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+          if (input) setTimeout(() => input.focus(), 10);
+        } else if (cmdBtn) {
+          cmdBtn.click();
+        }
+      };
+      if (heroTrigger) heroTrigger.addEventListener('click', openCmd);
+      if (heroGo) heroGo.addEventListener('click', openCmd);
+
+      // Interactive 3D Perspective Card Deck
+      const cards = Array.from(document.querySelectorAll('.deck-card'));
+      const prevBtn = document.getElementById('deck-prev');
+      const nextBtn = document.getElementById('deck-next');
+      const counterEl = document.getElementById('deck-counter');
+
+      const inspIndex = document.getElementById('insp-index');
+      const inspCode = document.getElementById('insp-code');
+      const inspPath = document.getElementById('insp-path');
+      const inspTitle = document.getElementById('insp-title');
+      const inspSummary = document.getElementById('insp-summary');
+      const inspLink = document.getElementById('insp-link');
+
+      let active = 0;
+
+      function layoutDeck() {
+        const total = cards.length;
+        cards.forEach((card, i) => {
+          const offset = (i - active + total) % total;
+          const x = offset * 74;
+          const scale = Math.max(0.8, 1 - offset * 0.065);
+          const rotateY = offset === 0 ? 0 : -10;
+          const opacity = offset > 3 ? 0 : Math.max(0.45, 1 - offset * 0.16);
+
+          card.style.transform = `translateX(${x}px) scale(${scale}) rotateY(${rotateY}deg)`;
+          card.style.zIndex = String(total - offset);
+          card.style.opacity = String(opacity);
+          card.style.borderColor = offset === 0 ? 'var(--signal)' : 'var(--border)';
+        });
+
+        const cur = deckItems[active];
+        if (cur) {
+          if (inspIndex) inspIndex.textContent = `${cur.index} / ${deckTotalLabel}`;
+          if (inspCode) inspCode.textContent = cur.code;
+          if (inspPath) inspPath.textContent = cur.pathHint;
+          if (inspTitle) inspTitle.textContent = cur.title;
+          if (inspSummary) inspSummary.textContent = cur.summary;
+          if (inspLink) inspLink.setAttribute('href', cur.href);
+        }
+        if (counterEl) {
+          counterEl.textContent = `${String(active + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+        }
+      }
+
+      cards.forEach((card, i) => {
+        card.addEventListener('click', () => {
+          active = i;
+          layoutDeck();
+        });
+      });
+
+      if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+          active = (active - 1 + cards.length) % cards.length;
+          layoutDeck();
+        });
+      }
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          active = (active + 1) % cards.length;
+          layoutDeck();
+        });
+      }
+
+      layoutDeck();
+    })();
+  </script>
+</BaseLayout>

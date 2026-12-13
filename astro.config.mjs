@@ -1,21 +1,30 @@
-// @ts-check
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
-import react from '@astrojs/react';
+import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   site: 'https://anilkartal.github.io',
   integrations: [
     mdx(),
-    sitemap(),
-    react(),
+    sitemap({
+      i18n: {
+        defaultLocale: 'tr',
+        locales: {
+          tr: 'tr-TR',
+          en: 'en-US',
+        },
+      },
+    }),
   ],
+  vite: {
+    plugins: [/** @type {any} */ (tailwindcss())],
+  },
   markdown: {
     shikiConfig: {
       themes: {
-        light: 'github-light-default',
-        dark: 'github-dark-default',
+        light: 'github-light',
+        dark: 'github-dark-dimmed',
       },
       wrap: false,
     },

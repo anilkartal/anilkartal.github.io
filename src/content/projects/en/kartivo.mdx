@@ -1,0 +1,44 @@
+---
+lang: "en"
+slugKey: "kartivo"
+code: "PRJ-01"
+title: "Kartivo"
+summary: "A 100% local-first Turkish credit card PDF statement parser, SQLite reconciliation engine, and interactive spending analytics dashboard."
+date: 2026-12-13
+status: "open-source"
+category: "FinTech / Local-First"
+tags: ["TypeScript", "SQLite", "Hono", "React", "PDF Parser", "Recharts"]
+featured: true
+github: "https://github.com/anilkartal/Kartivo"
+draft: false
+---
+
+## Overview
+
+**Kartivo** is an open-source monorepo that parses credit card PDF statements from major Turkish banks (Garanti BBVA, Akbank, VakıfBank, and Enpara) completely locally — with zero outbound network calls or telemetry — reconciles every statement total in `bigint` minor units, and provides a rich local analytics dashboard.
+
+## Core Architecture
+
+- **100% Local & Private:** Zero external API calls or telemetry at runtime; the server binds strictly to `127.0.0.1`.
+- **Deterministic PDF Parsing:** Coordinate-based (`x/y`) bank parsers with automated reconciliation verifying parsed transaction sums against statement totals.
+- **Exact Money Precision (`bigint`):** Monetary values are stored as integer minor units to prevent floating-point drift.
+- **Built-in Anonymizer & Synthetic Demo Data:** Includes a PDF PII anonymizer and a synthetic demo seeder (`pnpm seed:demo`) for instant exploration without real statements.
+
+## Monorepo Packages
+
+- `packages/core` — `Money (bigint)`, date/amount normalization, reconciliation, and PDF text extraction
+- `packages/parsers` — Garanti BBVA, Akbank, VakıfBank, and Enpara parsers + test suite
+- `packages/categorizer` — `rules.yaml` regex categorization engine and rule suggestions
+- `packages/analytics` — Monthly breakdowns, 12-month installment projections, recurring subscriptions, and cost analytics
+- `packages/importer` — SQLite schema/migrations and batch CLI importer
+- `packages/api` & `packages/dashboard` — Hono REST API + Vite / React / Recharts / TanStack Table UI
+
+## Quick Start with Demo Data
+
+```bash
+git clone https://github.com/anilkartal/Kartivo.git
+cd Kartivo
+pnpm install
+pnpm seed:demo
+pnpm start
+```

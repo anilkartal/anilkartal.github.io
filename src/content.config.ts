@@ -1,45 +1,42 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
-const blogCategories = [
-  'Playwright',
-  'TypeScript',
-  'Test Automation',
-  'AI Testing',
-  'Software Quality',
-  'Engineering Notes',
-  'Career Growth',
-] as const;
-
-const blog = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    date: z.coerce.date(),
-    category: z.enum(blogCategories),
-    tags: z.array(z.string()).default([]),
-    draft: z.boolean().default(false),
-    featured: z.boolean().default(false),
-    cover: z.string().optional(),
-  }),
-});
-
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
   schema: z.object({
+    lang: z.enum(['tr', 'en']),
+    slugKey: z.string(),
+    code: z.string().optional(),
     title: z.string(),
-    description: z.string(),
+    summary: z.string(),
     date: z.coerce.date(),
-    year: z.number(),
-    role: z.string(),
-    technologies: z.array(z.string()),
+    status: z.enum(['active', 'prototype', 'open-source', 'research', 'completed']).default('active'),
+    category: z.string(),
+    tags: z.array(z.string()).default([]),
+    featured: z.boolean().default(false),
     github: z.string().url().optional(),
     demo: z.string().url().optional(),
     draft: z.boolean().default(false),
-    featured: z.boolean().default(false),
-    order: z.number().default(99),
   }),
 });
 
-export const collections = { blog, projects };
+const experiments = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/experiments' }),
+  schema: z.object({
+    lang: z.enum(['tr', 'en']),
+    slugKey: z.string(),
+    code: z.string().optional(),
+    title: z.string(),
+    summary: z.string(),
+    date: z.coerce.date(),
+    category: z.string(),
+    model: z.string().optional(),
+    tags: z.array(z.string()).default([]),
+    status: z.enum(['active', 'prototype', 'open-source', 'research', 'completed']).default('research'),
+    github: z.string().url().optional(),
+    demo: z.string().url().optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { projects, experiments };

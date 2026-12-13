@@ -1,0 +1,33 @@
+---
+import { getCollection, render } from 'astro:content';
+import EntryLayout from '../../../layouts/EntryLayout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('projects', (e) => e.data.lang === 'en' && !e.data.draft);
+  return entries.map((entry) => ({
+    params: { slug: entry.data.slugKey },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<EntryLayout
+  lang="en"
+  kind="project"
+  title={entry.data.title}
+  summary={entry.data.summary}
+  date={entry.data.date}
+  category={entry.data.category}
+  status={entry.data.status}
+  code={entry.data.code}
+  tags={entry.data.tags}
+  github={entry.data.github}
+  demo={entry.data.demo}
+  headings={headings}
+  alternateUrl={`/projeler/${entry.data.slugKey}/`}
+>
+  <Content />
+</EntryLayout>

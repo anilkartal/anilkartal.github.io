@@ -1,0 +1,50 @@
+---
+import { formatDate, type Lang } from '../i18n/translations';
+
+interface Props {
+  lang: Lang;
+  href: string;
+  code?: string;
+  title: string;
+  summary: string;
+  date: Date;
+  category: string;
+  model?: string;
+}
+
+const { lang, href, code, title, summary, date, category, model } = Astro.props;
+---
+
+<article
+  class="swiss-tile swiss-tile-interactive group relative p-5"
+  data-category={category}
+>
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+        {code && <span class="font-bold text-[var(--signal)]">{code}</span>}
+        <span class="border border-[var(--border-soft)] bg-[var(--bg)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--fg)]">
+          {category.toUpperCase()}
+        </span>
+        {model && <span class="text-[var(--fg-muted)]">// {model}</span>}
+      </div>
+
+      <h3 class="font-display mt-2 text-lg font-bold tracking-tight text-[var(--fg)] transition-colors group-hover:text-[var(--signal)]">
+        <a href={href} class="after:absolute after:inset-0">
+          {title}
+        </a>
+      </h3>
+
+      <p class="mt-1 text-sm text-[var(--fg-muted)]">
+        {summary}
+      </p>
+    </div>
+
+    <div class="flex shrink-0 items-center gap-3 font-mono text-xs text-[var(--fg-muted)]">
+      <time datetime={date.toISOString()}>{formatDate(date, lang)}</time>
+      <span class="font-bold text-[var(--fg)] transition-transform group-hover:translate-x-1 group-hover:text-[var(--signal)]">
+        →
+      </span>
+    </div>
+  </div>
+</article>

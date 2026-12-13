@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://hasananilkartal.com/sitemap-index.xml

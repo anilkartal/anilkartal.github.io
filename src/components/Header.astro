@@ -1,0 +1,134 @@
+---
+import { kortexa } from '../data/kortexa';
+import { translations, getRoutes, type Lang } from '../i18n/translations';
+
+interface Props {
+  lang: Lang;
+  alternatePath: string;
+  totalCount?: number;
+}
+
+const { lang, alternatePath, totalCount = 0 } = Astro.props;
+const t = translations[lang];
+const routes = getRoutes(lang);
+const currentPath = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const pad3 = (n: number) => String(n).padStart(3, '0');
+
+const navItems = [
+  { label: t.nav.index, href: routes.home },
+  { label: t.nav.projects, href: routes.projects },
+  { label: t.nav.lab, href: routes.lab },
+];
+
+function isActive(href: string) {
+  if (href === '/' || href === '/en/') return currentPath === href;
+  return currentPath.startsWith(href);
+}
+---
+
+<header class="sticky top-0 z-40 border-b border-[var(--border-soft)] bg-[var(--bg)]/90 backdrop-blur-md">
+  <!-- Top Micro Telemetry Strip (inspired by Motion Studio + Cyber-Swiss) -->
+  <div class="mx-auto flex h-12 max-w-6xl items-center justify-between gap-3 px-4 font-mono text-[11px] sm:px-6">
+    <div class="flex items-center gap-3">
+      <a href={routes.home} class="font-bold tracking-wider text-[var(--fg)] transition-colors hover:text-[var(--signal)]">
+        {kortexa.brand} STUDIO <span class="text-[var(--fg-muted)]">/ 000–{pad3(totalCount)}</span>
+      </a>
+      <nav class="hidden items-center gap-1 pl-3 md:flex" aria-label="Primary">
+        {navItems.map((item) => (
+          <a
+            href={item.href}
+            class:list={[
+              'px-2.5 py-1 text-[11px] font-bold tracking-wider transition-colors',
+              isActive(item.href)
+                ? 'bg-[#141414] text-[#f2f2ee] dark:bg-[var(--signal)] dark:text-white'
+                : 'text-[var(--fg-muted)] hover:text-[var(--fg)]',
+            ]}
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <span class="hidden items-center gap-1.5 border border-[#141414] bg-[var(--acid)] px-2 py-0.5 text-[10px] font-bold text-[#141414] sm:inline-flex">
+        <span class="h-1.5 w-1.5 bg-[#141414]"></span>
+        {t.status.online}
+      </span>
+
+      <span class="hidden rounded-full bg-[#141414] px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#f2f2ee] lg:inline-block dark:bg-white/10">
+        {kortexa.brandTag}
+      </span>
+
+      <!-- TR / EN -->
+      <a
+        href={alternatePath}
+        class="inline-flex items-center gap-1 border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 font-bold text-[var(--fg)] transition-colors hover:border-[var(--signal)]"
+      >
+        <span class={lang === 'tr' ? 'text-[var(--signal)]' : 'opacity-50'}>TR</span>
+        <span class="opacity-40">/</span>
+        <span class={lang === 'en' ? 'text-[var(--signal)]' : 'opacity-50'}>EN</span>
+      </a>
+
+      <!-- Theme Toggle -->
+      <button
+        id="theme-toggle"
+        type="button"
+        class="inline-flex h-6 w-6 cursor-pointer items-center justify-center border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)] transition-colors hover:border-[var(--signal)] hover:text-[var(--signal)]"
+        aria-label="Toggle theme"
+      >
+        <span class="hidden dark:inline">☀</span>
+        <span class="inline dark:hidden">☾</span>
+      </button>
+
+      <!-- Mobile Menu -->
+      <button
+        id="mobile-menu-toggle"
+        type="button"
+        class="inline-flex h-6 w-6 cursor-pointer items-center justify-center border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)] md:hidden"
+        aria-label="Menu"
+      >
+        ≡
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer -->
+  <div id="mobile-menu" class="hidden border-t border-[var(--border-soft)] bg-[var(--surface)] px-4 py-3 md:hidden">
+    <div class="flex flex-col gap-1.5 font-mono text-xs">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class:list={[
+            'border px-3 py-2 font-bold',
+            isActive(item.href)
+              ? 'border-[#141414] bg-[var(--signal)] text-white'
+              : 'border-[var(--border-soft)] bg-[var(--bg)] text-[var(--fg)]',
+          ]}
+        >
+          {item.label}
+        </a>
+      ))}
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  (function () {
+    const themeBtn = document.getElementById('theme-toggle');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('kortexa-theme', isDark ? 'dark' : 'light');
+      });
+    }
+
+    const menuBtn = document.getElementById('mobile-menu-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (menuBtn && mobileMenu) {
+      menuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+    }
+  })();
+</script>

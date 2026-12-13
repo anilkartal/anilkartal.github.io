@@ -1,64 +1,22 @@
 ---
-import BaseLayout from '@/layouts/BaseLayout.astro';
-import FloatingNumber from '@/components/react/FloatingNumber';
+import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout
-  title="404 — Sayfa Bulunamadı"
-  description="Aradığın sayfa burada değil."
-  robots="noindex, nofollow"
->
-  <section class="not-found">
-    <div class="container">
-      <FloatingNumber client:load>404</FloatingNumber>
-      <h1 class="not-found-title">Aradığın sayfa burada değil.</h1>
-      <p class="not-found-sub">
-        Taşınmış, silinmiş ya da hiç olmamış olabilir.
-      </p>
-      <a href="/" class="not-found-back">Anasayfaya dön →</a>
+<BaseLayout lang="tr" title="404">
+  <section class="mx-auto max-w-3xl px-4 py-24 sm:px-6">
+    <div class="swiss-tile p-8 text-center">
+      <p class="font-mono text-xs font-bold text-[var(--signal)]">ERR // 404</p>
+      <h1 class="font-display mt-3 text-3xl font-bold uppercase text-[var(--fg)]">
+        SIGNAL NOT FOUND
+      </h1>
+      <div class="mt-8 flex justify-center gap-3 font-mono text-xs">
+        <a href="/" class="border-2 border-[#141414] bg-[var(--signal)] px-4 py-2 font-bold text-white">
+          INDEX (TR)
+        </a>
+        <a href="/en/" class="border-2 border-[var(--border)] bg-[var(--bg)] px-4 py-2 font-bold text-[var(--fg)]">
+          INDEX (EN)
+        </a>
+      </div>
     </div>
   </section>
 </BaseLayout>
-
-<style>
-  .not-found {
-    display: flex;
-    align-items: center;
-    min-height: calc(100vh - 8rem);
-    padding-block: var(--space-section-mobile);
-  }
-
-  @media (min-width: 1024px) {
-    .not-found {
-      padding-block: var(--space-section-desktop);
-    }
-  }
-
-  .not-found-title {
-    font-size: clamp(1.5rem, 3vw + 0.5rem, 2.5rem);
-    letter-spacing: var(--tracking-tight);
-    line-height: var(--leading-tight);
-    color: var(--text);
-    margin-bottom: var(--space-4);
-    max-width: 28ch;
-  }
-
-  .not-found-sub {
-    font-size: var(--text-base);
-    color: var(--text-faint);
-    line-height: var(--leading-relaxed);
-    margin-bottom: var(--space-10);
-  }
-
-  .not-found-back {
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    letter-spacing: 0.04em;
-    color: var(--text-muted);
-    transition: color var(--duration-fast) var(--ease-out);
-  }
-
-  .not-found-back:hover {
-    color: var(--accent);
-  }
-</style>

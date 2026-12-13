@@ -1,28 +1,33 @@
 ---
-import ProjectLayout from '@/layouts/ProjectLayout.astro';
-import { getCollection } from 'astro:content';
-import { render } from 'astro:content';
+import { getCollection, render } from 'astro:content';
+import EntryLayout from '../../layouts/EntryLayout.astro';
 
 export async function getStaticPaths() {
-  const projects = await getCollection('projects', ({ data }) => !data.draft);
-  return projects.map((project) => ({
-    params: { slug: project.id },
-    props: { project },
+  const entries = await getCollection('projects', (e) => e.data.lang === 'tr' && !e.data.draft);
+  return entries.map((entry) => ({
+    params: { slug: entry.data.slugKey },
+    props: { entry },
   }));
 }
 
-const { project } = Astro.props;
-const { Content } = await render(project);
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
 ---
 
-<ProjectLayout
-  title={project.data.title}
-  description={project.data.description}
-  year={project.data.year}
-  role={project.data.role}
-  technologies={project.data.technologies}
-  github={project.data.github}
-  demo={project.data.demo}
+<EntryLayout
+  lang="tr"
+  kind="project"
+  title={entry.data.title}
+  summary={entry.data.summary}
+  date={entry.data.date}
+  category={entry.data.category}
+  status={entry.data.status}
+  code={entry.data.code}
+  tags={entry.data.tags}
+  github={entry.data.github}
+  demo={entry.data.demo}
+  headings={headings}
+  alternateUrl={`/en/projects/${entry.data.slugKey}/`}
 >
   <Content />
-</ProjectLayout>
+</EntryLayout>

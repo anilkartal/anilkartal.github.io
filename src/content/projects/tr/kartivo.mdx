@@ -1,0 +1,44 @@
+---
+lang: "tr"
+slugKey: "kartivo"
+code: "PRJ-01"
+title: "Kartivo"
+summary: "Kredi kartı PDF ekstrelerini tamamen lokal olarak parse eden, mutabakat kontrolüyle SQLite'a kaydeden ve harcama analizi sunan yerel finans aracı."
+date: 2026-12-13
+status: "open-source"
+category: "FinTech / Local-First"
+tags: ["TypeScript", "SQLite", "Hono", "React", "PDF Parser", "Recharts"]
+featured: true
+github: "https://github.com/anilkartal/Kartivo"
+draft: false
+---
+
+## Genel Bakış
+
+**Kartivo**, Türkiye'deki bankaların (Garanti BBVA, Akbank, VakıfBank ve Enpara) kredi kartı PDF ekstrelerini dış ağ çağrısı veya telemetri olmadan tamamen yerel ortamda ayrıştıran, `bigint` kuruş hassasiyetiyle mutabakat kontrolü yapan ve tarayıcı üzerinden kapsamlı harcama analizi sunan açık kaynaklı bir monorepo projesidir.
+
+## Temel Mimari
+
+- **Tamamen Lokal & Gizlilik Odaklı:** Runtime'da dış ağ çağrısı yoktur; API sunucusu yalnızca `127.0.0.1` üzerinde çalışır.
+- **Deterministik PDF Parsing:** Her banka için x/y koordinat tabanlı kural parser'ı kullanılır; ayrıştırılan işlem toplamları ekstredeki dönem borcuyla otomatik mutabakata sokulur.
+- **Kuruş Hassasiyeti (`bigint`):** Tüm parasal hesaplamalar kayan nokta hatası olmadan tam sayı (minor unit) olarak saklanır.
+- **PII Anonimleştirici & Demo Veri:** Yerleşik PDF anonimleştirici ve `%100` sentetik demo veri üreticisi (`pnpm seed:demo`) içerir.
+
+## Paket Yapısı
+
+- `packages/core` — `Money (bigint)`, tarih/tutar normalizasyonu, mutabakat motoru ve PDF metin çıkarımı
+- `packages/parsers` — Garanti BBVA, Akbank, VakıfBank ve Enpara parser'ları + test paketi
+- `packages/categorizer` — `rules.yaml` regex kural motoru ve kategori öneri sistemi
+- `packages/analytics` — Aylık harcama, 12 aylık taksit projeksiyonu, abonelik tespiti ve maliyet dökümü
+- `packages/importer` — SQLite şema/migration yönetimi ve CLI import aracı
+- `packages/api` & `packages/dashboard` — Hono REST API + Vite / React / Recharts / TanStack Table arayüzü
+
+## Demo Veri ile Hızlı Başlangıç
+
+```bash
+git clone https://github.com/anilkartal/Kartivo.git
+cd Kartivo
+pnpm install
+pnpm seed:demo
+pnpm start
+```
