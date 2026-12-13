@@ -1,6 +1,7 @@
 ---
 import { translations, type Lang } from '../i18n/translations';
 import KartivoMiniPreview from './KartivoMiniPreview.astro';
+import SkywingMiniPreview from './SkywingMiniPreview.astro';
 
 interface Props {
   lang: Lang;
@@ -27,6 +28,7 @@ const isHighlightStatus = status === 'open-source' || status === 'active';
   data-category={category}
 >
   {preview === 'kartivo-dashboard' && <KartivoMiniPreview compact={true} />}
+  {preview === 'skywing-city' && <SkywingMiniPreview compact={true} />}
   <div class="flex flex-1 flex-col justify-between p-5">
   <div>
     <div class="flex items-center justify-between gap-2 font-mono text-xs">

@@ -1,0 +1,30 @@
+---
+lang: "en"
+slugKey: "skywing-city"
+code: "EXP-01"
+title: "Skywing City — Procedural 3D City & Bird Flight"
+summary: "A zero-external-asset browser experiment combining runtime-generated PBR city architecture, atmospheric sky reflections, and aerodynamic falcon flight physics."
+date: 2026-12-13
+category: "WebGL / Simulation"
+model: "Three.js r170 · Sky Shader · Web Audio"
+tags: ["Three.js", "Procedural PBR", "Flight Physics", "Web Audio", "WebGL"]
+status: "prototype"
+preview: "skywing-city"
+demo: "https://anilkartal.github.io/skywing-city/index.html"
+draft: false
+---
+
+import SkywingLiveEmbed from '../../../components/SkywingLiveEmbed.astro';
+
+## Live Interactive Experiment
+
+Exploring how far a zero-external-asset Three.js scene can be pushed using runtime-synthesized `CanvasTexture` PBR materials, real-time `Sky` + `PMREMGenerator` reflections, and procedural `Web Audio`.
+
+<SkywingLiveEmbed lang="en" />
+
+## Experiment Notes
+
+- **Procedural PBR Facades:** Runtime generation of `albedo`, `roughnessMap`, and dusk `emissiveMap` textures across 5 architectural styles (blue/gold glass skyscrapers, modern concrete, brick, and limestone).
+- **Live Sky Environment Reflections:** Preetham atmospheric `Sky` shader baked via `PMREMGenerator` onto glass curtain walls and the central river canal across Golden Hour, Daylight, and Dusk presets.
+- **Articulated Avian Kinematics:** Two-segment flapping wings with fanned primary feathers, speed-driven dive wing-tuck, banking turns, and soft AABB building deflection.
+- **Autopilot Scenic Tour:** 9-waypoint river, arch-bridge, and downtown spire loop with instant manual takeover on `WASD` input.

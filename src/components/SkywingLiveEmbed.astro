@@ -1,0 +1,51 @@
+---
+import type { Lang } from '../i18n/translations';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const isTr = lang === 'tr';
+---
+
+<div class="not-prose my-6 overflow-hidden border-2 border-[var(--border)] bg-[#0b1320] shadow-[6px_6px_0px_var(--border)]">
+  <!-- Top Bar -->
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 bg-[#0f172a] px-4 py-2.5 font-mono text-xs text-slate-200">
+    <div class="flex items-center gap-2">
+      <span class="h-2 w-2 rounded-full bg-amber-400"></span>
+      <span class="font-bold tracking-wider text-amber-300">SKYWING CITY // LIVE 3D</span>
+      <span class="hidden text-slate-400 sm:inline">· Three.js · PBR · Web Audio</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <a
+        href="/skywing-city/index.html"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="border border-amber-400/50 bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-300 transition-colors hover:bg-amber-500/30"
+      >
+        {isTr ? 'TAM EKRAN AÇ ↗' : 'OPEN FULLSCREEN ↗'}
+      </a>
+    </div>
+  </div>
+
+  <!-- Interactive WebGL Game Iframe -->
+  <div class="relative aspect-[16/10] w-full bg-[#0b1320]">
+    <iframe
+      src="/skywing-city/index.html"
+      title="SKYWING CITY — 3D Bird Flight Simulator"
+      class="h-full w-full border-0"
+      allow="autoplay; fullscreen"
+      loading="lazy"
+    ></iframe>
+  </div>
+
+  <!-- Quick Controls Strip -->
+  <div class="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-[#0f172a] px-4 py-2 font-mono text-[11px] text-slate-400">
+    <span>
+      {isTr
+        ? 'Kontroller: WASD / Oklar (Yön) · Shift (Kanat Çırp) · Space (Fren) · V (Kamera) · T (Otopilot Tur)'
+        : 'Controls: WASD / Arrows (Steer) · Shift (Flap Boost) · Space (Airbrake) · V (Camera) · T (Autopilot Tour)'}
+    </span>
+  </div>
+</div>

@@ -1,0 +1,30 @@
+---
+lang: "tr"
+slugKey: "skywing-city"
+code: "EXP-01"
+title: "Skywing City — Prosedürel 3B Şehir & Kuş Uçuşu"
+summary: "Harici model veya doku olmadan tarayıcıda gerçek zamanlı PBR şehir mimarisi, atmosferik gökyüzü yansımaları ve aerodinamik kuş uçuş fiziği deneyi."
+date: 2026-12-13
+category: "WebGL / Simulation"
+model: "Three.js r170 · Sky Shader · Web Audio"
+tags: ["Three.js", "Procedural PBR", "Flight Physics", "Web Audio", "WebGL"]
+status: "prototype"
+preview: "skywing-city"
+demo: "https://anilkartal.github.io/skywing-city/index.html"
+draft: false
+---
+
+import SkywingLiveEmbed from '../../../components/SkywingLiveEmbed.astro';
+
+## Canlı Etkileşimli Deney
+
+Bu deneyde sıfır harici varlıkla (`CanvasTexture` + `Sky` + `PMREMGenerator` + `Web Audio API`) tarayıcıda ne kadar gerçekçi bir 3B şehir uçuş simülasyonu üretilebileceğini test ediyoruz.
+
+<SkywingLiveEmbed lang="tr" />
+
+## Deney Notları
+
+- **Prosedürel PBR Cepheler:** 5 farklı mimari stil (mavi/altın cam gökdelen, modern beton, tuğla, kireçtaşı) için çalışma zamanında `albedo`, `roughnessMap` ve gece parlayan `emissiveMap` üretildi.
+- **Gerçek Zamanlı Çevre Yansıması:** Preetham `Sky` shader çıktısı `PMREMGenerator` ile ortam haritasına dönüştürülerek cam cepheler ve nehir yüzeyi üzerinde dinamik yansıma sağlandı.
+- **Eklemli Kuş Kinematiği:** 2 eklemli (omuz + dirsek) kanat animasyonu, dalışta kanat geriye çekme, dönüşlerde yatış ve AABB bina çarpışma yumuşatması uygulandı.
+- **Otopilot Şehir Turu:** 9 noktalı nehir-köprü-gökdelen rotasında otonom uçuş ve `WASD` ile anında manuel kontrol devralma desteği eklendi.

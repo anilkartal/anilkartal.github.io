@@ -34,6 +34,7 @@ const experiments = defineCollection({
     model: z.string().optional(),
     tags: z.array(z.string()).default([]),
     status: z.enum(['active', 'prototype', 'open-source', 'research', 'completed']).default('research'),
+    preview: z.string().optional(),
     github: z.string().url().optional(),
     demo: z.string().url().optional(),
     draft: z.boolean().default(false),

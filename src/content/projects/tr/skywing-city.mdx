@@ -1,0 +1,42 @@
+---
+lang: "tr"
+slugKey: "skywing-city"
+code: "PRJ-02"
+title: "Skywing City"
+summary: "Three.js ile sıfır harici varlık kullanarak prosedürel PBR dokularla modellenmiş gerçekçi 3B şehirde eklemli şahin uçuş simülasyonu ve keşif oyunu."
+date: 2026-12-13
+status: "active"
+category: "3D WebGL / Interactive"
+tags: ["Three.js", "WebGL", "PBR Textures", "Procedural City", "Web Audio", "Sky Shader"]
+featured: true
+preview: "skywing-city"
+demo: "https://anilkartal.github.io/skywing-city/index.html"
+draft: false
+---
+
+import SkywingLiveEmbed from '../../../components/SkywingLiveEmbed.astro';
+
+## Canlı 3B Uçuş Deneyimi
+
+Aşağıdaki pencereden doğrudan **Uçuşa Başla** veya **Otopilot Şehir Turu** seçerek gökdelenlerin arasında süzülebilir, dilersen sağ üstteki **Tam Ekran Aç** butonuyla tam sayfa oynayabilirsin.
+
+<SkywingLiveEmbed lang="tr" />
+
+## Genel Bakış
+
+**Skywing City**, hiçbir harici 3B model, görsel doku veya ses dosyası kullanmadan tamamen tarayıcı içinde prosedürel olarak üretilmiş gerçekçi bir 3B şehir ve kuş uçuş simülasyonudur.
+
+## Teknik Mimari
+
+- **Prosedürel PBR Doku Motoru (`CanvasTexture`):** Mavi ve altın cam gökdelen cepheleri, modern beton ofisler, tuğla ve kireçtaşı binalar için `albedo`, `roughnessMap` ve gece parlayan `emissiveMap` dokuları çalışma zamanında üretilir.
+- **Gerçek Zamanlı Gökyüzü Yansımaları (`Sky` + `PMREMGenerator`):** Atmosferik saçılım shader'ından dinamik ortam haritası (environment map) üretilerek cam gökdelenler ve nehir yüzeyi üzerinde gerçekçi gökyüzü yansımaları sağlanır.
+- **Eklemli 3B Şahin & Aerodinamik Fizik:** Katmanlı tüy dokusuna sahip 2 eklemli (omuz + dirsek) kanatlar, yelpaze uçuş tüyleri, dalışta kanat geriye çekme, dönüşlerde yatış (bank) ve yüksek hızda kanat ucu hava izleri içerir.
+- **Yaşayan Şehir Ekosistemi:** 7×7 şehir bloğu, nehir kanalı, altından/üstünden geçilebilen 3 kemerli çelik köprü, fıskiyeli merkez parklar, yüzlerce ağaç, hareketli trafik araçları, sıcak hava akımları ve gökyüzünde süzülen diğer şehir kuşları.
+- **Üretken Web Audio Ses Motoru:** Hız ve irtifaya göre dinamik filtrelenen rüzgar sesi ve altın hava halkası geçiş armonileri tamamen Web Audio API ile sentezlenir.
+
+## Kontroller & Özellikler
+
+- **Yönlendirme:** `W / S` (Tırman / Dalış) · `A / D` (Sola / Sağa Yatış)
+- **Hız & Fren:** `Shift` (Kanat Çırp — Hızlanma) · `Space` (Süzülme Freni)
+- **Kamera & Tur:** `V` (Takip / Yakın / Kuş Gözü) · `T` (Otopilot Şehir Turu) · `M` (Ses)
+- **Günün Saati:** Altın Saat, Öğle ve ışıklı pencereli Alacakaranlık modları arasında anlık geçiş

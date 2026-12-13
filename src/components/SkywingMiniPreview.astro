@@ -1,0 +1,82 @@
+---
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<div class:list={[
+  'relative flex w-full flex-col justify-between overflow-hidden bg-gradient-to-b from-[#1e2d44] via-[#2b3f5c] to-[#101827] text-[#f5f8fc]',
+  compact ? 'h-[155px] border-b-2 border-[var(--border)] p-3' : 'h-[215px] rounded-xl border border-[var(--border)] p-3',
+]}>
+  <!-- Golden Hour Horizon Glow -->
+  <div class="pointer-events-none absolute inset-x-0 top-6 h-20 bg-gradient-to-b from-amber-400/25 via-orange-400/10 to-transparent"></div>
+
+  <!-- Mini Window Top Bar -->
+  <div class="relative z-10 flex items-center justify-between border-b border-white/10 pb-1.5 font-mono text-[9px]">
+    <div class="flex items-center gap-1.5">
+      <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+      <span class="font-bold tracking-wider text-amber-300">SKYWING CITY</span>
+    </div>
+    <span class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[8px] font-bold text-amber-300">
+      3D WEBGL
+    </span>
+  </div>
+
+  <!-- Stylized 3D Skyline + River + Bird Silhouette Graphic -->
+  <div class="relative z-10 my-auto flex flex-1 items-end justify-center overflow-hidden pt-2">
+    <svg viewBox="0 0 240 96" class="h-full w-full" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="skywingRiver" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.7" />
+          <stop offset="100%" stop-color="#0c4a6e" stop-opacity="0.95" />
+        </linearGradient>
+        <linearGradient id="skywingSun" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fde68a" stop-opacity="0.9" />
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.1" />
+        </linearGradient>
+      </defs>
+
+      <!-- Warm Sun Disc -->
+      <circle cx="120" cy="30" r="18" fill="url(#skywingSun)" opacity="0.65" />
+
+      <!-- Left Skyline Towers -->
+      <rect x="8" y="30" width="22" height="66" fill="#182538" stroke="#334b6b" stroke-width="0.8" />
+      <rect x="34" y="14" width="26" height="82" fill="#1d3048" stroke="#47668a" stroke-width="0.8" />
+      <rect x="64" y="38" width="18" height="58" fill="#23344d" />
+
+      <!-- Right Skyline Towers -->
+      <rect x="158" y="34" width="18" height="62" fill="#23344d" />
+      <rect x="180" y="10" width="26" height="86" fill="#1d3048" stroke="#47668a" stroke-width="0.8" />
+      <rect x="210" y="28" width="22" height="68" fill="#182538" stroke="#334b6b" stroke-width="0.8" />
+
+      <!-- Warm Lit Window Dots -->
+      <g fill="#fbbf24" opacity="0.75">
+        <rect x="39" y="20" width="3" height="3" /><rect x="46" y="26" width="3" height="3" />
+        <rect x="52" y="36" width="3" height="3" /><rect x="40" y="44" width="3" height="3" />
+        <rect x="185" y="18" width="3" height="3" /><rect x="194" y="24" width="3" height="3" />
+        <rect x="188" y="38" width="3" height="3" /><rect x="197" y="46" width="3" height="3" />
+      </g>
+
+      <!-- Central River & Arch Bridge -->
+      <polygon points="104,52 136,52 154,96 86,96" fill="url(#skywingRiver)" />
+      <path d="M 96 68 Q 120 46 144 68" fill="none" stroke="#e2e8f0" stroke-width="2" />
+      <line x1="92" y1="68" x2="148" y2="68" stroke="#cbd5e1" stroke-width="2.5" />
+
+      <!-- Golden Checkpoint Ring -->
+      <circle cx="120" cy="46" r="11" fill="none" stroke="#fbbf24" stroke-width="2.2" />
+
+      <!-- Soaring Falcon Silhouette -->
+      <path d="M 96 42 Q 112 34 120 43 Q 128 34 144 42 Q 129 41 120 48 Q 111 41 96 42 Z" fill="#f8fafc" />
+    </svg>
+  </div>
+
+  <!-- Mini Telemetry Footer -->
+  {!compact && (
+    <div class="relative z-10 mt-1.5 flex items-center justify-between border-t border-white/10 pt-1.5 font-mono text-[8px] text-slate-300">
+      <span>THREE.JS · PBR</span>
+      <span class="text-amber-300">60 FPS · SKY SHADER</span>
+    </div>
+  )}
+</div>

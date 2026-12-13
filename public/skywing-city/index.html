@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SKYWING — Gerçekçi 3B Şehir Kuş Uçuşu</title>
+  <meta name="description" content="Three.js ile prosedürel PBR dokulu gerçekçi 3B şehirde özgürce uçan şahin simülasyonu ve keşif oyunu." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loader" class="loader">
+    <div class="loader-spinner"></div>
+    <div class="loader-title">SKYWING CITY</div>
+    <div class="loader-sub">PBR şehir dokuları, gökyüzü ışıklandırması ve 3B mimari oluşturuluyor...</div>
+  </div>
+
+  <!-- Start / Title Banner (Dismisses on Click or Play) -->
+  <div id="start-overlay" class="start-overlay hidden">
+    <div class="start-card">
+      <div class="start-badge">THREE.JS · PBR MİMARİ · DİNAMİK UÇUŞ</div>
+      <h1 class="start-title">SKYWING <span>CITY</span></h1>
+      <p class="start-desc">
+        Gökdelenlerin arasından süzül, nehir köprülerinin altından geç, sıcak hava akımlarıyla yüksel ve şehri gökyüzünden keşfet.
+      </p>
+      <div class="controls-preview">
+        <div class="ctrl-item"><kbd>W</kbd><kbd>S</kbd> <span>Tırman / Dalış</span></div>
+        <div class="ctrl-item"><kbd>A</kbd><kbd>D</kbd> <span>Yatış &amp; Dönüş</span></div>
+        <div class="ctrl-item"><kbd>Shift</kbd> <span>Kanat Çırp (Hızlan)</span></div>
+        <div class="ctrl-item"><kbd>Space</kbd> <span>Süzülme Freni</span></div>
+        <div class="ctrl-item"><kbd>V</kbd> <span>Kamera Açısı</span></div>
+        <div class="ctrl-item"><kbd>T</kbd> <span>Otopilot Şehir Turu</span></div>
+      </div>
+      <div class="start-actions">
+        <button id="btn-start-play" class="btn-primary">Uçuşa Başla</button>
+        <button id="btn-start-tour" class="btn-secondary">Otopilot Şehir Turu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-Flight HUD -->
+  <div id="hud" class="hud hidden">
+    <!-- Top Left: Score & Checkpoint -->
+    <div class="hud-top-left">
+      <div class="score-card">
+        <div class="score-label">HALKA PUANI</div>
+        <div class="score-row">
+          <span id="hud-score" class="score-val">0</span>
+          <span id="hud-combo" class="combo-pill hidden">x2</span>
+        </div>
+        <div class="rings-meta">
+          <span>Geçilen Halka: <strong id="hud-rings">0</strong></span>
+        </div>
+      </div>
+
+      <div id="autopilot-badge" class="autopilot-badge hidden">
+        <span class="dot"></span>
+        <span>OTOPİLOT ŞEHİR TURU AKTİF</span>
+      </div>
+    </div>
+
+    <!-- Top Right: Controls & Time of Day -->
+    <div class="hud-top-right">
+      <div class="time-switcher" title="Günün Saati">
+        <button class="time-btn active" data-time="golden">Altın Saat</button>
+        <button class="time-btn" data-time="day">Öğle</button>
+        <button class="time-btn" data-time="dusk">Alacakaranlık</button>
+      </div>
+
+      <button id="btn-tour" class="hud-btn" title="Otopilot Şehir Turu (T)">Tur</button>
+      <button id="btn-cam" class="hud-btn" title="Kamera Açısı Değiştir (V)">Kamera: Takip</button>
+      <button id="btn-audio" class="hud-btn" title="Rüzgar & Uçuş Sesi (M)">Ses: Kapalı</button>
+    </div>
+
+    <!-- Bottom Left: Flight Telemetry -->
+    <div class="hud-bottom-left">
+      <div class="telemetry-card">
+        <div class="tele-grid">
+          <div class="tele-item">
+            <span class="tele-label">HIZ</span>
+            <span class="tele-value"><strong id="hud-speed">68</strong> <small>km/s</small></span>
+          </div>
+          <div class="tele-item">
+            <span class="tele-label">İRTİFA</span>
+            <span class="tele-value"><strong id="hud-alt">42</strong> <small>m</small></span>
+          </div>
+          <div class="tele-item">
+            <span class="tele-label">FPS</span>
+            <span class="tele-value"><strong id="hud-fps">60</strong></span>
+          </div>
+        </div>
+
+        <div class="stamina-wrap">
+          <div class="stamina-header">
+            <span>KANAT ENERJİSİ (SHIFT)</span>
+            <span id="hud-stamina-pct">100%</span>
+          </div>
+          <div class="stamina-track">
+            <div id="hud-stamina-bar" class="stamina-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Center: Compact Key Guide -->
+    <div class="hud-bottom-center">
+      <span><kbd>WASD</kbd> / <kbd>Oklar</kbd> Yön</span>
+      <span>·</span>
+      <span><kbd>Shift</kbd> Hızlan</span>
+      <span>·</span>
+      <span><kbd>Space</kbd> Fren</span>
+      <span>·</span>
+      <span><kbd>V</kbd> Kamera</span>
+      <span>·</span>
+      <span><kbd>T</kbd> Otopilot</span>
+    </div>
+
+    <!-- Bottom Right: Live City Radar Minimap -->
+    <div class="hud-bottom-right">
+      <div class="minimap-wrap">
+        <canvas id="minimap" width="148" height="148"></canvas>
+        <div class="minimap-label">ŞEHİR RADARI</div>
+      </div>
+    </div>
+
+    <!-- Center Toast Notification (Thermal / Ring Collected) -->
+    <div id="flight-toast" class="flight-toast"></div>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

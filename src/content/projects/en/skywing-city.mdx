@@ -1,0 +1,42 @@
+---
+lang: "en"
+slugKey: "skywing-city"
+code: "PRJ-02"
+title: "Skywing City"
+summary: "A realistic Three.js 3D bird flight simulator over a procedurally modeled metropolis with generated PBR architectural textures, atmospheric sky reflections, and Web Audio."
+date: 2026-12-13
+status: "active"
+category: "3D WebGL / Interactive"
+tags: ["Three.js", "WebGL", "PBR Textures", "Procedural City", "Web Audio", "Sky Shader"]
+featured: true
+preview: "skywing-city"
+demo: "https://anilkartal.github.io/skywing-city/index.html"
+draft: false
+---
+
+import SkywingLiveEmbed from '../../../components/SkywingLiveEmbed.astro';
+
+## Live 3D Flight Experience
+
+Launch **Start Flight** or **Autopilot City Tour** directly below to glide between glass skyscrapers and river arch bridges, or open the fullscreen experience in a dedicated tab.
+
+<SkywingLiveEmbed lang="en" />
+
+## Overview
+
+**Skywing City** is a zero-external-asset 3D urban flight game built with Three.js. Every skyscraper facade, road surface, feather texture, atmospheric reflection, and flight sound effect is synthesized procedurally in the browser.
+
+## Technical Architecture
+
+- **Procedural PBR Texture Engine (`CanvasTexture`):** Generates diffuse (`albedo`), specular `roughnessMap`, and glowing night `emissiveMap` textures on the fly for blue/gold glass curtain walls, precast concrete, brick, and limestone architecture.
+- **Real-Time Sky Environment Reflections (`Sky` + `PMREMGenerator`):** Converts the Preetham atmospheric sky shader into a live environment map so glass skyscrapers and the central river reflect the active time of day.
+- **Articulated 3D Falcon & Flight Physics:** Two-segment flapping wings with fanned primary flight feathers, feathered PBR plumage, dive wing-tuck, banking turns, thermal updrafts, soft building deflection, and high-speed wingtip trails.
+- **Living City World:** 7×7 multi-district grid, central river canal with 3 fly-under/fly-over steel arch bridges, twin central parks with instanced trees, moving street traffic, golden sky rings, and ambient gliding city birds.
+- **Procedural Web Audio Engine:** Real-time airspeed- and altitude-reactive wind rush plus harmonic checkpoint chimes synthesized via Web Audio API.
+
+## Controls & Modes
+
+- **Flight Steering:** `W / S` (Climb / Dive) · `A / D` (Bank Left / Right)
+- **Thrust & Brake:** `Shift` (Flap Boost) · `Space` (Airbrake Glide)
+- **Camera & Tour:** `V` (Chase / Close / Bird's Eye) · `T` (Autopilot City Tour) · `M` (Audio)
+- **Time of Day:** Instant switching between Golden Hour, Daylight, and Dusk with illuminated city windows

@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectTile from './ProjectTile.astro';
 import ExperimentRow from './ExperimentRow.astro';
 import KartivoMiniPreview from './KartivoMiniPreview.astro';
+import SkywingMiniPreview from './SkywingMiniPreview.astro';
 import { kortexa } from '../data/kortexa';
 import { translations, getRoutes, type Lang } from '../i18n/translations';
 
@@ -52,7 +53,7 @@ const realDeck = [
     summary: e.data.summary,
     href: `${routes.lab}${e.data.slugKey}/`,
     github: e.data.github ?? '',
-    preview: '',
+    preview: e.data.preview ?? '',
     pathHint: `kortexa/lab/${e.data.slugKey}`,
     isEmpty: false,
   })),
@@ -212,6 +213,8 @@ const deckTotalLabel = pad3(realDeck.length);
               <!-- Visual Preview Window inside Card -->
               {item.preview === 'kartivo-dashboard' ? (
                 <KartivoMiniPreview />
+              ) : item.preview === 'skywing-city' ? (
+                <SkywingMiniPreview />
               ) : (
                 <div class="relative flex h-[215px] w-full flex-col justify-between overflow-hidden rounded-xl border border-[var(--border)] bg-[#141414] p-4 text-[#f2f2ee]">
                   <div class="flex items-center justify-between font-mono text-[10px] text-neutral-400">
