@@ -1,0 +1,41 @@
+---
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<div class:list={[
+  'relative w-full overflow-hidden bg-[#050811] text-white',
+  compact ? 'h-[155px] border-b-2 border-[var(--border)]' : 'h-[215px] rounded-xl border border-[var(--border)]',
+]}>
+  <img
+    src="/films/last-lantern/scene-03.jpg"
+    alt="The Last Lantern — Christmas Short Film"
+    class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+  />
+  <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-black/45"></div>
+
+  <!-- Top Cinema Badge -->
+  <div class="absolute inset-x-2.5 top-2.5 flex items-center justify-between font-mono text-[9px]">
+    <span class="rounded bg-black/65 px-1.5 py-0.5 font-bold text-[#ffcf70] backdrop-blur-xs">
+      AI CINEMA
+    </span>
+    <span class="rounded bg-[#ffae42] px-1.5 py-0.5 font-bold text-[#090d16]">
+      ▶ 00:58
+    </span>
+  </div>
+
+  <!-- Bottom Title Overlay -->
+  <div class="absolute inset-x-3 bottom-2.5 flex items-end justify-between">
+    <div>
+      <div class="font-serif text-sm font-bold leading-tight text-white drop-shadow">
+        The Last Lantern
+      </div>
+      <div class="font-mono text-[9px] text-neutral-300">
+        5 ACTS · WEB AUDIO · 60FPS FX
+      </div>
+    </div>
+  </div>
+</div>
