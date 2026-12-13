@@ -1,0 +1,508 @@
+---
+import type { Lang } from '../i18n/translations';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const isTr = lang === 'tr';
+
+const copy = isTr
+  ? {
+      badge: 'CANLI DEMO · %100 SENTETİK VERİ',
+      subtitle: 'Kasım 2026 dönem özetleri · 3 demo kart',
+      nav: {
+        overview: 'Genel Bakış',
+        transactions: 'İşlemler',
+        installments: 'Taksit & Abonelik',
+        budgets: 'Bütçe & Limit',
+      },
+      allCards: 'Tüm Kartlar',
+      kpiSpend: 'Aylık Harcama',
+      kpiSpendDelta: '-4,2% geçen aya göre',
+      kpiDebt: 'Toplam Dönem Borcu',
+      kpiDebtSub: '3 kart · mutabakat %100',
+      kpiInst: 'Kalan Taksit Yükü',
+      kpiInstSub: '2 aktif taksit planı',
+      kpiRewards: 'Kazanılan Puan',
+      kpiRewardsSub: 'Bonus + Chip-para',
+      monthlyTitle: 'Aylık Harcama Trendi (TL)',
+      categoryTitle: 'Kategori Dağılımı',
+      cardsTitle: 'Kart Bazlı Dönem Borcu & Limit',
+      searchPlaceholder: 'İşlem veya kategori ara (ör. Migros, Netflix, Teknosa)...',
+      colDate: 'Tarih',
+      colDesc: 'İşlem / Merchant',
+      colCard: 'Kart',
+      colCat: 'Kategori',
+      colAmount: 'Tutar',
+      instTitle: 'Aktif Taksit Planları',
+      subsTitle: 'Tespit Edilen Abonelikler',
+      budgetTitle: 'Aylık Kategori Bütçeleri',
+      reconciled: 'Mutabakat OK',
+      dueLabel: 'Son Ödeme',
+      emptySearch: 'Aramayla eşleşen demo işlem bulunamadı.',
+    }
+  : {
+      badge: 'LIVE DEMO · 100% SYNTHETIC DATA',
+      subtitle: 'November 2026 statements · 3 demo cards',
+      nav: {
+        overview: 'Overview',
+        transactions: 'Transactions',
+        installments: 'Installments & Subs',
+        budgets: 'Budgets & Limits',
+      },
+      allCards: 'All Cards',
+      kpiSpend: 'Monthly Spend',
+      kpiSpendDelta: '-4.2% vs last month',
+      kpiDebt: 'Total Statement Balance',
+      kpiDebtSub: '3 cards · 100% reconciled',
+      kpiInst: 'Remaining Installments',
+      kpiInstSub: '2 active plans',
+      kpiRewards: 'Rewards Earned',
+      kpiRewardsSub: 'Bonus + Chip-para',
+      monthlyTitle: 'Monthly Spending Trend (TRY)',
+      categoryTitle: 'Category Breakdown',
+      cardsTitle: 'Statement Balance & Credit Limits',
+      searchPlaceholder: 'Search merchant or category (e.g. Migros, Netflix, Apple)...',
+      colDate: 'Date',
+      colDesc: 'Merchant / Description',
+      colCard: 'Card',
+      colCat: 'Category',
+      colAmount: 'Amount',
+      instTitle: 'Active Installment Plans',
+      subsTitle: 'Detected Recurring Subscriptions',
+      budgetTitle: 'Monthly Category Budgets',
+      reconciled: 'Reconciled',
+      dueLabel: 'Due',
+      emptySearch: 'No matching demo transactions.',
+    };
+
+const demoCards = [
+  { id: 'garanti-1001', label: 'Garanti BBVA ••1001', bank: 'Garanti BBVA', last4: '1001', debt: 11402.99, limit: 60000, due: '14 Kas', color: '#15803d' },
+  { id: 'akbank-2002', label: 'Akbank ••2002', bank: 'Akbank', last4: '2002', debt: 10939.99, limit: 50000, due: '10 Kas', color: '#dc2626' },
+  { id: 'enpara-4004', label: 'Enpara ••4004', bank: 'Enpara', last4: '4004', debt: 2733.99, limit: 25000, due: '13 Kas', color: '#7c3aed' },
+];
+
+const monthlySeries = [
+  { label: isTr ? 'Haz' : 'Jun', val: 19400 },
+  { label: isTr ? 'Tem' : 'Jul', val: 22850 },
+  { label: isTr ? 'Ağu' : 'Aug', val: 21100 },
+  { label: isTr ? 'Eyl' : 'Sep', val: 24300 },
+  { label: isTr ? 'Eki' : 'Oct', val: 26180 },
+  { label: isTr ? 'Kas' : 'Nov', val: 25077 },
+];
+
+const categories = [
+  { name: isTr ? 'Elektronik' : 'Electronics', amount: 6499, pct: 26, color: '#2563eb' },
+  { name: isTr ? 'Market' : 'Groceries', amount: 5570, pct: 22, color: '#10b981' },
+  { name: isTr ? 'Seyahat' : 'Travel', amount: 3890, pct: 16, color: '#0ea5e9' },
+  { name: isTr ? 'Giyim' : 'Apparel', amount: 2799, pct: 11, color: '#8b5cf6' },
+  { name: isTr ? 'Ulaşım & Yakıt' : 'Fuel & Transit', amount: 2400, pct: 10, color: '#f59e0b' },
+  { name: isTr ? 'Diğer & Abonelik' : 'Subs & Other', amount: 3919, pct: 15, color: '#64748b' },
+];
+
+const demoTransactions = [
+  { date: '2026-11-01', desc: 'ZARA GIYIM MAGAZASI', cardId: 'garanti-1001', card: 'Garanti ••1001', cat: isTr ? 'Giyim' : 'Apparel', catColor: '#8b5cf6', amount: '₺2.799,00', badge: '' },
+  { date: '2026-10-29', desc: 'ECZANE SAGLIK URUNLERI', cardId: 'enpara-4004', card: 'Enpara ••4004', cat: isTr ? 'Sağlık' : 'Health', catColor: '#ec4899', amount: '₺425,00', badge: '' },
+  { date: '2026-10-28', desc: 'OPET AKARYAKIT', cardId: 'garanti-1001', card: 'Garanti ••1001', cat: isTr ? 'Ulaşım' : 'Fuel', catColor: '#f59e0b', amount: '₺2.400,00', badge: '+₺48 puan' },
+  { date: '2026-10-25', desc: 'NETFLIX.COM ABONELIK', cardId: 'garanti-1001', card: 'Garanti ••1001', cat: isTr ? 'Abonelik' : 'Subscription', catColor: '#6366f1', amount: '₺299,99', badge: isTr ? 'Tekrarlayan' : 'Recurring' },
+  { date: '2026-10-24', desc: 'THY TURK HAVA YOLLARI', cardId: 'akbank-2002', card: 'Akbank ••2002', cat: isTr ? 'Seyahat' : 'Travel', catColor: '#0ea5e9', amount: '₺3.890,00', badge: '+₺77,8 puan' },
+  { date: '2026-10-22', desc: 'GETIR YEMEK', cardId: 'enpara-4004', card: 'Enpara ••4004', cat: isTr ? 'Yemek' : 'Dining', catColor: '#f97316', amount: '₺540,00', badge: '' },
+  { date: '2026-10-21', desc: 'TEKNOSA KULAKLIK (2/3)', cardId: 'garanti-1001', card: 'Garanti ••1001', cat: isTr ? 'Elektronik' : 'Electronics', catColor: '#2563eb', amount: '₺1.999,00', badge: '2/3' },
+  { date: '2026-10-18', desc: 'APPLE STORE MONITOR (1/6)', cardId: 'akbank-2002', card: 'Akbank ••2002', cat: isTr ? 'Elektronik' : 'Electronics', catColor: '#2563eb', amount: '₺4.500,00', badge: '1/6' },
+  { date: '2026-10-16', desc: 'GOOGLE *YOUTUBEPREMIUM', cardId: 'enpara-4004', card: 'Enpara ••4004', cat: isTr ? 'Abonelik' : 'Subscription', catColor: '#6366f1', amount: '₺119,99', badge: isTr ? 'Tekrarlayan' : 'Recurring' },
+  { date: '2026-10-15', desc: 'MIGROS SANAL MARKET', cardId: 'garanti-1001', card: 'Garanti ••1001', cat: isTr ? 'Market' : 'Groceries', catColor: '#10b981', amount: '₺3.120,00', badge: '+₺31,2 puan' },
+  { date: '2026-10-14', desc: 'SPOTIFY PREMIUM', cardId: 'akbank-2002', card: 'Akbank ••2002', cat: isTr ? 'Abonelik' : 'Subscription', catColor: '#6366f1', amount: '₺99,99', badge: isTr ? 'Tekrarlayan' : 'Recurring' },
+  { date: '2026-10-12', desc: 'AMAZON.COM.TR PERAKENDE', cardId: 'enpara-4004', card: 'Enpara ••4004', cat: isTr ? 'E-Ticaret' : 'E-Commerce', catColor: '#14b8a6', amount: '₺1.649,00', badge: '' },
+  { date: '2026-10-11', desc: 'CARREFOURSA SUPERMARKET', cardId: 'akbank-2002', card: 'Akbank ••2002', cat: isTr ? 'Market' : 'Groceries', catColor: '#10b981', amount: '₺2.450,00', badge: '+₺24,5 puan' },
+];
+
+const installments = [
+  { merchant: 'APPLE STORE MONITOR', card: 'Akbank ••2002', current: 1, total: 6, monthly: '₺4.500,00', remaining: '₺22.500,00' },
+  { merchant: 'TEKNOSA KULAKLIK', card: 'Garanti ••1001', current: 2, total: 3, monthly: '₺1.999,00', remaining: '₺1.999,00' },
+];
+
+const subscriptions = [
+  { name: 'Netflix Standard', card: 'Garanti ••1001', price: '₺299,99 / ay', status: 'Aktif' },
+  { name: 'YouTube Premium', card: 'Enpara ••4004', price: '₺119,99 / ay', status: 'Aktif' },
+  { name: 'Spotify Premium', card: 'Akbank ••2002', price: '₺99,99 / ay', status: 'Aktif' },
+];
+
+const budgets = [
+  { name: isTr ? 'Genel Aylık Bütçe' : 'Total Monthly Budget', spent: 25077, limit: 35000, color: '#2563eb' },
+  { name: isTr ? 'Market' : 'Groceries', spent: 5570, limit: 8000, color: '#10b981' },
+  { name: isTr ? 'Ulaşım & Yakıt' : 'Fuel & Transit', spent: 2400, limit: 5000, color: '#f59e0b' },
+  { name: isTr ? 'Yemek & Kafe' : 'Dining & Cafe', spent: 1325, limit: 4000, color: '#f97316' },
+];
+
+const uid = `kartivo-demo-${lang}`;
+---
+
+<div class="not-prose my-6 overflow-hidden border-2 border-[var(--border)] bg-[#f5f7fb] text-[#0f172a] shadow-[6px_6px_0px_var(--border)] dark:bg-[#0b1120] dark:text-[#f1f5f9] dark:shadow-[6px_6px_0px_#ff4d00]" id={uid}>
+  <!-- Top Window Chrome -->
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2e8f0] bg-white px-4 py-2.5 dark:border-[#24334d] dark:bg-[#111a2e]">
+    <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-1.5">
+        <span class="h-2.5 w-2.5 rounded-full bg-red-400"></span>
+        <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
+        <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+      </div>
+      <span class="ml-1 font-mono text-xs font-semibold text-[#64748b] dark:text-[#94a3b8]">
+        127.0.0.1:5174 // Kartivo
+      </span>
+    </div>
+    <span class="rounded-full border border-[#bbf7d0] bg-[#ecfdf5] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#15803d] dark:border-[#34d399]/30 dark:bg-[#10b981]/15 dark:text-[#34d399]">
+      {copy.badge}
+    </span>
+  </div>
+
+  <!-- App Shell: Sidebar + Main -->
+  <div class="grid grid-cols-1 md:grid-cols-[190px_minmax(0,1fr)]">
+    <!-- Sidebar -->
+    <aside class="flex flex-row gap-1 overflow-x-auto border-b border-[#e2e8f0] bg-white p-2.5 md:flex-col md:border-r md:border-b-0 md:p-3 dark:border-[#24334d] dark:bg-[#111a2e]">
+      <div class="mb-3 hidden items-center gap-2 px-2 py-1 md:flex">
+        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#2563eb] text-xs font-bold text-white">K</span>
+        <div>
+          <div class="text-sm font-bold leading-none">Kartivo</div>
+          <div class="mt-0.5 font-mono text-[10px] text-[#64748b] dark:text-[#94a3b8]">Local-First</div>
+        </div>
+      </div>
+
+      <button type="button" data-ktab="overview" class="k-tab shrink-0 cursor-pointer rounded-lg bg-[#eff6ff] px-3 py-2 text-left text-xs font-semibold text-[#2563eb] dark:bg-[#3b82f6]/15 dark:text-[#60a5fa]">
+        {copy.nav.overview}
+      </button>
+      <button type="button" data-ktab="transactions" class="k-tab shrink-0 cursor-pointer rounded-lg px-3 py-2 text-left text-xs font-medium text-[#64748b] hover:bg-[#f1f5f9] dark:text-[#94a3b8] dark:hover:bg-[#1e2d4a]">
+        {copy.nav.transactions}
+      </button>
+      <button type="button" data-ktab="installments" class="k-tab shrink-0 cursor-pointer rounded-lg px-3 py-2 text-left text-xs font-medium text-[#64748b] hover:bg-[#f1f5f9] dark:text-[#94a3b8] dark:hover:bg-[#1e2d4a]">
+        {copy.nav.installments}
+      </button>
+      <button type="button" data-ktab="budgets" class="k-tab shrink-0 cursor-pointer rounded-lg px-3 py-2 text-left text-xs font-medium text-[#64748b] hover:bg-[#f1f5f9] dark:text-[#94a3b8] dark:hover:bg-[#1e2d4a]">
+        {copy.nav.budgets}
+      </button>
+    </aside>
+
+    <!-- Main Viewport -->
+    <div class="p-4 sm:p-5">
+      <!-- PANEL 1: OVERVIEW -->
+      <div data-kpanel="overview" class="k-panel space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold">{copy.nav.overview}</h3>
+            <p class="text-xs text-[#64748b] dark:text-[#94a3b8]">{copy.subtitle}</p>
+          </div>
+          <span class="rounded-md border border-[#bfdbfe] bg-[#eff6ff] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#1e40af] dark:border-[#60a5fa]/30 dark:bg-[#2563eb]/15 dark:text-[#bfdbfe]">
+            ✓ {copy.reconciled}
+          </span>
+        </div>
+
+        <!-- KPI Row -->
+        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div class="rounded-xl border border-[#e2e8f0] bg-white p-3.5 shadow-xs dark:border-[#24334d] dark:bg-[#111a2e]">
+            <div class="text-[11px] font-medium text-[#64748b] dark:text-[#94a3b8]">{copy.kpiSpend}</div>
+            <div class="mt-1 font-mono text-lg font-bold">₺25.077</div>
+            <div class="mt-1 text-[11px] font-medium text-[#15803d] dark:text-[#34d399]">{copy.kpiSpendDelta}</div>
+          </div>
+          <div class="rounded-xl border border-[#e2e8f0] bg-white p-3.5 shadow-xs dark:border-[#24334d] dark:bg-[#111a2e]">
+            <div class="text-[11px] font-medium text-[#64748b] dark:text-[#94a3b8]">{copy.kpiDebt}</div>
+            <div class="mt-1 font-mono text-lg font-bold">₺25.076,97</div>
+            <div class="mt-1 text-[11px] text-[#64748b] dark:text-[#94a3b8]">{copy.kpiDebtSub}</div>
+          </div>
+          <div class="rounded-xl border border-[#e2e8f0] bg-white p-3.5 shadow-xs dark:border-[#24334d] dark:bg-[#111a2e]">
+            <div class="text-[11px] font-medium text-[#64748b] dark:text-[#94a3b8]">{copy.kpiInst}</div>
+            <div class="mt-1 font-mono text-lg font-bold">₺24.499</div>
+            <div class="mt-1 text-[11px] text-[#64748b] dark:text-[#94a3b8]">{copy.kpiInstSub}</div>
+          </div>
+          <div class="rounded-xl border border-[#e2e8f0] bg-white p-3.5 shadow-xs dark:border-[#24334d] dark:bg-[#111a2e]">
+            <div class="text-[11px] font-medium text-[#64748b] dark:text-[#94a3b8]">{copy.kpiRewards}</div>
+            <div class="mt-1 font-mono text-lg font-bold text-[#15803d] dark:text-[#34d399]">+₺181,50</div>
+            <div class="mt-1 text-[11px] text-[#64748b] dark:text-[#94a3b8]">{copy.kpiRewardsSub}</div>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 gap-3 lg:grid-cols-12">
+          <!-- Monthly Bar Chart -->
+          <div class="rounded-xl border border-[#e2e8f0] bg-white p-4 lg:col-span-7 dark:border-[#24334d] dark:bg-[#111a2e]">
+            <div class="text-xs font-semibold">{copy.monthlyTitle}</div>
+            <div class="mt-4 flex h-36 items-end justify-between gap-2.5 pt-2">
+              {monthlySeries.map((m, idx) => {
+                const pct = Math.round((m.val / 28000) * 100);
+                const isLast = idx === monthlySeries.length - 1;
+                return (
+                  <div class="flex flex-1 flex-col items-center gap-1.5">
+                    <span class="font-mono text-[10px] text-[#64748b] dark:text-[#94a3b8]">
+                      {(m.val / 1000).toFixed(1)}k
+                    </span>
+                    <div class="flex h-24 w-full items-end">
+                      <div
+                        class:list={[
+                          'w-full rounded-t-md transition-all',
+                          isLast ? 'bg-[#2563eb] dark:bg-[#60a5fa]' : 'bg-[#cbd5e1] dark:bg-[#24334d]',
+                        ]}
+                        style={`height: ${pct}%`}
+                      />
+                    </div>
+                    <span class="font-mono text-[11px] font-medium text-[#64748b] dark:text-[#94a3b8]">{m.label}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <!-- Category Breakdown -->
+          <div class="rounded-xl border border-[#e2e8f0] bg-white p-4 lg:col-span-5 dark:border-[#24334d] dark:bg-[#111a2e]">
+            <div class="text-xs font-semibold">{copy.categoryTitle}</div>
+            <div class="mt-3 space-y-2.5">
+              {categories.map((c) => (
+                <div>
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="flex items-center gap-1.5 font-medium">
+                      <span class="h-2 w-2 rounded-full" style={`background:${c.color}`}></span>
+                      {c.name}
+                    </span>
+                    <span class="font-mono text-[11px] text-[#64748b] dark:text-[#94a3b8]">
+                      ₺{c.amount.toLocaleString('tr-TR')} ({c.pct}%)
+                    </span>
+                  </div>
+                  <div class="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#e2e8f0] dark:bg-[#1e2d4a]">
+                    <div class="h-full rounded-full" style={`width:${c.pct}%; background:${c.color}`} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <!-- Cards Summary Strip -->
+        <div class="rounded-xl border border-[#e2e8f0] bg-white p-4 dark:border-[#24334d] dark:bg-[#111a2e]">
+          <div class="text-xs font-semibold">{copy.cardsTitle}</div>
+          <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {demoCards.map((card) => {
+              const usedPct = Math.round((card.debt / card.limit) * 100);
+              return (
+                <div class="rounded-lg border border-[#edf2f7] bg-[#f8fafc] p-3 dark:border-[#1c2942] dark:bg-[#17233b]">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-semibold">{card.label}</span>
+                    <span class="font-mono text-[10px] text-[#64748b] dark:text-[#94a3b8]">{copy.dueLabel}: {card.due}</span>
+                  </div>
+                  <div class="mt-2 font-mono text-base font-bold">
+                    ₺{card.debt.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}
+                  </div>
+                  <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#e2e8f0] dark:bg-[#24334d]">
+                    <div class="h-full rounded-full" style={`width:${usedPct}%; background:${card.color}`} />
+                  </div>
+                  <div class="mt-1 flex justify-between font-mono text-[10px] text-[#64748b] dark:text-[#94a3b8]">
+                    <span>%{usedPct}</span>
+                    <span>Limit: ₺{card.limit.toLocaleString('tr-TR')}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 2: TRANSACTIONS -->
+      <div data-kpanel="transactions" class="k-panel hidden space-y-3">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <input
+            type="text"
+            class="k-tx-search w-full rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs outline-none focus:border-[#2563eb] sm:max-w-xs dark:border-[#24334d] dark:bg-[#111a2e]"
+            placeholder={copy.searchPlaceholder}
+          />
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-kcard="all" class="k-card-btn cursor-pointer rounded-md bg-[#2563eb] px-2.5 py-1 text-[11px] font-semibold text-white">
+              {copy.allCards}
+            </button>
+            {demoCards.map((c) => (
+              <button type="button" data-kcard={c.id} class="k-card-btn cursor-pointer rounded-md border border-[#e2e8f0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#64748b] dark:border-[#24334d] dark:bg-[#111a2e] dark:text-[#94a3b8]">
+                {c.bank.split(' ')[0]} ••{c.last4}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-[#e2e8f0] bg-white dark:border-[#24334d] dark:bg-[#111a2e]">
+          <table class="w-full border-collapse text-left text-xs">
+            <thead>
+              <tr class="border-b border-[#e2e8f0] bg-[#f8fafc] font-mono text-[11px] text-[#64748b] dark:border-[#24334d] dark:bg-[#17233b] dark:text-[#94a3b8]">
+                <th class="px-3 py-2">{copy.colDate}</th>
+                <th class="px-3 py-2">{copy.colDesc}</th>
+                <th class="hidden px-3 py-2 sm:table-cell">{copy.colCard}</th>
+                <th class="px-3 py-2">{copy.colCat}</th>
+                <th class="px-3 py-2 text-right">{copy.colAmount}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#edf2f7] dark:divide-[#1c2942]">
+              {demoTransactions.map((tx) => (
+                <tr
+                  class="k-tx-row hover:bg-[#f8fafc] dark:hover:bg-[#17233b]"
+                  data-card={tx.cardId}
+                  data-haystack={`${tx.desc} ${tx.cat} ${tx.card}`.toLowerCase()}
+                >
+                  <td class="whitespace-nowrap px-3 py-2 font-mono text-[11px] text-[#64748b] dark:text-[#94a3b8]">{tx.date}</td>
+                  <td class="px-3 py-2 font-medium">
+                    <span>{tx.desc}</span>
+                    {tx.badge && (
+                      <span class="ml-1.5 rounded bg-[#eff6ff] px-1.5 py-0.5 font-mono text-[10px] text-[#2563eb] dark:bg-[#2563eb]/20 dark:text-[#93c5fd]">
+                        {tx.badge}
+                      </span>
+                    )}
+                  </td>
+                  <td class="hidden whitespace-nowrap px-3 py-2 font-mono text-[11px] text-[#64748b] sm:table-cell dark:text-[#94a3b8]">{tx.card}</td>
+                  <td class="whitespace-nowrap px-3 py-2">
+                    <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium" style={`background:${tx.catColor}18; color:${tx.catColor}`}>
+                      <span class="h-1.5 w-1.5 rounded-full" style={`background:${tx.catColor}`}></span>
+                      {tx.cat}
+                    </span>
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-2 text-right font-mono font-semibold">{tx.amount}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div class="k-tx-empty hidden p-6 text-center text-xs text-[#64748b] dark:text-[#94a3b8]">
+            {copy.emptySearch}
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 3: INSTALLMENTS & SUBSCRIPTIONS -->
+      <div data-kpanel="installments" class="k-panel hidden space-y-4">
+        <div class="rounded-xl border border-[#e2e8f0] bg-white p-4 dark:border-[#24334d] dark:bg-[#111a2e]">
+          <h4 class="text-xs font-semibold">{copy.instTitle}</h4>
+          <div class="mt-3 space-y-3">
+            {installments.map((inst) => {
+              const pct = Math.round((inst.current / inst.total) * 100);
+              return (
+                <div class="rounded-lg border border-[#edf2f7] bg-[#f8fafc] p-3 dark:border-[#1c2942] dark:bg-[#17233b]">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div>
+                      <span class="font-semibold">{inst.merchant}</span>
+                      <span class="ml-2 font-mono text-[11px] text-[#64748b] dark:text-[#94a3b8]">{inst.card}</span>
+                    </div>
+                    <span class="font-mono font-bold text-[#2563eb] dark:text-[#60a5fa]">{inst.monthly} / ay</span>
+                  </div>
+                  <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#e2e8f0] dark:bg-[#24334d]">
+                    <div class="h-full rounded-full bg-[#2563eb] dark:bg-[#60a5fa]" style={`width:${pct}%`} />
+                  </div>
+                  <div class="mt-1.5 flex justify-between font-mono text-[11px] text-[#64748b] dark:text-[#94a3b8]">
+                    <span>Taksit: {inst.current} / {inst.total}</span>
+                    <span>Kalan: {inst.remaining}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-[#e2e8f0] bg-white p-4 dark:border-[#24334d] dark:bg-[#111a2e]">
+          <h4 class="text-xs font-semibold">{copy.subsTitle}</h4>
+          <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            {subscriptions.map((s) => (
+              <div class="rounded-lg border border-[#edf2f7] bg-[#f8fafc] p-3 dark:border-[#1c2942] dark:bg-[#17233b]">
+                <div class="text-xs font-semibold">{s.name}</div>
+                <div class="mt-0.5 font-mono text-[10px] text-[#64748b] dark:text-[#94a3b8]">{s.card}</div>
+                <div class="mt-2 font-mono text-sm font-bold">{s.price}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 4: BUDGETS -->
+      <div data-kpanel="budgets" class="k-panel hidden space-y-4">
+        <div class="rounded-xl border border-[#e2e8f0] bg-white p-4 dark:border-[#24334d] dark:bg-[#111a2e]">
+          <h4 class="text-xs font-semibold">{copy.budgetTitle}</h4>
+          <div class="mt-4 space-y-4">
+            {budgets.map((b) => {
+              const pct = Math.min(100, Math.round((b.spent / b.limit) * 100));
+              return (
+                <div>
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-semibold">{b.name}</span>
+                    <span class="font-mono text-[11px] text-[#64748b] dark:text-[#94a3b8]">
+                      ₺{b.spent.toLocaleString('tr-TR')} / ₺{b.limit.toLocaleString('tr-TR')} ({pct}%)
+                    </span>
+                  </div>
+                  <div class="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-[#e2e8f0] dark:bg-[#1e2d4a]">
+                    <div class="h-full rounded-full" style={`width:${pct}%; background:${b.color}`} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script define:vars={{ uid }}>
+  (function () {
+    const root = document.getElementById(uid);
+    if (!root) return;
+
+    // Tabs
+    const tabs = Array.from(root.querySelectorAll('.k-tab'));
+    const panels = Array.from(root.querySelectorAll('.k-panel'));
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.getAttribute('data-ktab');
+        tabs.forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle('bg-[#eff6ff]', active);
+          t.classList.toggle('text-[#2563eb]', active);
+          t.classList.toggle('font-semibold', active);
+          t.classList.toggle('dark:bg-[#3b82f6]/15', active);
+          t.classList.toggle('dark:text-[#60a5fa]', active);
+          t.classList.toggle('text-[#64748b]', !active);
+          t.classList.toggle('dark:text-[#94a3b8]', !active);
+        });
+        panels.forEach((p) => {
+          p.classList.toggle('hidden', p.getAttribute('data-kpanel') !== target);
+        });
+      });
+    });
+
+    // Transaction filter + search
+    const searchInput = root.querySelector('.k-tx-search');
+    const cardBtns = Array.from(root.querySelectorAll('.k-card-btn'));
+    const rows = Array.from(root.querySelectorAll('.k-tx-row'));
+    const emptyEl = root.querySelector('.k-tx-empty');
+    let selectedCard = 'all';
+
+    function filterTx() {
+      const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+      let visible = 0;
+      rows.forEach((row) => {
+        const cardMatch = selectedCard === 'all' || row.getAttribute('data-card') === selectedCard;
+        const textMatch = !q || (row.getAttribute('data-haystack') || '').includes(q);
+        const show = cardMatch && textMatch;
+        row.classList.toggle('hidden', !show);
+        if (show) visible++;
+      });
+      if (emptyEl) emptyEl.classList.toggle('hidden', visible > 0);
+    }
+
+    if (searchInput) searchInput.addEventListener('input', filterTx);
+    cardBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedCard = btn.getAttribute('data-kcard') || 'all';
+        cardBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('bg-[#2563eb]', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('bg-white', !active);
+          b.classList.toggle('text-[#64748b]', !active);
+          b.classList.toggle('dark:bg-[#111a2e]', !active);
+          b.classList.toggle('dark:text-[#94a3b8]', !active);
+        });
+        filterTx();
+      });
+    });
+  })();
+</script>

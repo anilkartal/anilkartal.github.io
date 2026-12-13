@@ -1,5 +1,6 @@
 ---
 import { translations, type Lang } from '../i18n/translations';
+import KartivoMiniPreview from './KartivoMiniPreview.astro';
 
 interface Props {
   lang: Lang;
@@ -10,20 +11,23 @@ interface Props {
   category: string;
   status: 'active' | 'prototype' | 'open-source' | 'research' | 'completed';
   tags: string[];
+  preview?: string;
   github?: string;
   demo?: string;
 }
 
-const { lang, href, code, title, summary, category, status, tags, github, demo } = Astro.props;
+const { lang, href, code, title, summary, category, status, tags, preview, github, demo } = Astro.props;
 const t = translations[lang];
 
 const isHighlightStatus = status === 'open-source' || status === 'active';
 ---
 
 <article
-  class="swiss-tile swiss-tile-interactive group relative flex flex-col justify-between p-5"
+  class="swiss-tile swiss-tile-interactive group relative flex flex-col justify-between overflow-hidden"
   data-category={category}
 >
+  {preview === 'kartivo-dashboard' && <KartivoMiniPreview compact={true} />}
+  <div class="flex flex-1 flex-col justify-between p-5">
   <div>
     <div class="flex items-center justify-between gap-2 font-mono text-xs">
       <div class="flex items-center gap-2">
@@ -74,5 +78,6 @@ const isHighlightStatus = status === 'open-source' || status === 'active';
         </a>
       )}
     </div>
+  </div>
   </div>
 </article>

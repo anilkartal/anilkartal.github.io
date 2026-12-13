@@ -14,6 +14,7 @@ const projects = defineCollection({
     category: z.string(),
     tags: z.array(z.string()).default([]),
     featured: z.boolean().default(false),
+    preview: z.string().optional(),
     github: z.string().url().optional(),
     demo: z.string().url().optional(),
     draft: z.boolean().default(false),
